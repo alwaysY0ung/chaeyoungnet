@@ -1,0 +1,40 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import PhotoStrip from '../../components/PhotoStrip.astro';
+
+const dir = '/assets/img/blog/drift-submitted-to-dsn-2026';
+// Right-rail photos: split the prose height into equal tiles.
+const rail = [
+  { src: `${dir}/2025-12-05_05_ts.jpeg`, alt: 'Eating dinner at the desk, right in front of the coding monitors, late at night.', caption: 'Dinner in front of the monitors — still going. (23:57)' },
+  { src: `${dir}/2025-12-05_12.jpeg`, alt: 'The paper open on the monitor on submission night.', caption: 'Submission night — DRIFT up on the screen.' },
+];
+// Everything else → the hover-to-play strip below.
+const extras = [
+  { src: `${dir}/2025-12-05_01.jpeg`, alt: 'Outfit check on the way to the lab.' },
+  { src: `${dir}/2025-12-05_02.jpeg`, alt: 'Another late night — the three of us heading home together, already the next day.' },
+  { src: `${dir}/2025-12-05_03_ts.jpeg`, alt: 'Coding even on the move — laptop out in the elevator. (3 a.m.)' },
+  { src: `${dir}/2025-12-05_04.jpeg`, alt: 'The screen after a run ballooned in memory and hit an OOM.' },
+  { src: `${dir}/2025-12-05_06_ts.jpeg`, alt: 'Midnight on the stairs, waiting for a late-night snack delivery.' },
+  { src: `${dir}/2025-12-05_07.jpeg`, alt: 'Chaeri’s notes, not mine — I photographed it because we were in the same boat.' },
+  { src: `${dir}/2025-12-05_09.jpeg`, alt: 'Runs and plots, a few days out. Controlling 5 computers & GPUs.' },
+  { src: `${dir}/2025-12-05_10.jpeg`, alt: 'Pointing through the paper on submission night.' },
+  { src: `${dir}/2025-12-05_11.jpeg`, alt: 'The lab on the last evening, before we hit submit.' },
+  { src: `${dir}/2025-12-05_13.jpeg`, alt: 'Email confirming the submission: Submitted #392.' },
+  { src: `${dir}/2025-12-05_14.jpeg`, alt: 'The lab, late on submission night.' },
+];
+---
+<BlogPost slug="drift-submitted-to-dsn-2026" rail={rail}>
+  <p>Today I submitted <strong>DRIFT</strong> to <strong>DSN 2026</strong> — the first paper I've worked on as an undergrad researcher. It was an honor just to be able to submit to a conference like this.</p>
+
+  <p>DRIFT is about detecting <strong>domain generation algorithms (DGAs)</strong>. The hard part isn't catching today's malicious domains — it's that the algorithms keep evolving, so a detector that works now slowly degrades over time. That problem, concept drift, is exactly what the model is built to survive.</p>
+
+  <p>DRIFT has two backbones, each needing its own pre-training and fine-tuning, so it took an enormous number of experiments. Near the end I was driving five machines at once, keeping every run going in parallel.</p>
+
+  <p>I gave it everything for days on end, and finished by staying up through the final night. I'm proud that I got it done.</p>
+
+  <p>And I owe it to two people: my dear colleague <strong>Chaeri</strong>, who brought this kind of passion out of me, and my advisor <strong>Prof. Jeong</strong>, who always has guided us in the right direction.</p>
+
+  <p>Hope it goes well.</p>
+
+  <PhotoStrip slot="after" items={extras} />
+</BlogPost>
