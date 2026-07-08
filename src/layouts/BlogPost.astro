@@ -1,0 +1,112 @@
+---
+// Article chrome for a single blog post. Wraps SiteLayout, pulls metadata
+// from src/data/posts.js by slug, and renders the prose via <slot />.
+// Photos passed in `rail` fill a right-hand column that stretches to the
+// exact height of the prose (equal-height two-column layout); anything in
+// the `after` slot (e.g. the hover photo strip) spans full width below.
+import SiteLayout from './SiteLayout.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { getPost } from '../data/posts.js';
+const { slug, rail = [] } = Astro.props;
+const post = getPost(slug);
+const { title, subtitle, date } = post;
+const hasRail = rail.length > 0;
+---
+<SiteLayout title={`${title} · Chaeyoung Lee`} active="blog">
+  <article class="post">
+    <a class="post-back reveal" href="/blog">← <span data-en="Blog" data-ko="블로그">Blog</span></a>
+    <header class="post-head reveal">
+      <p class="post-meta"><time datetime={date}>{date}</time></p>
+      <h1 class="post-title">{title}</h1>
+      {subtitle && <p class="post-sub">{subtitle}</p>}
+    </header>
+    <div class={`post-grid${hasRail ? '' : ' post-grid--single'}`}>
+      <div class="post-body">
+        <slot />
+      </div>
+      {hasRail && (
+        <aside class="post-rail reveal">
+          <div class="post-rail-inner">
+            {rail.map((p) => (
+              <figure>
+                <img src={p.src} alt={p.alt || ''} loading="lazy" data-zoom={p.src} data-cap={p.caption || p.alt || ''} />
+                {p.caption && <figcaption>{p.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </aside>
+      )}
+    </div>
+    <slot name="after" />
+  </article>
+  <Lightbox />
+</SiteLayout>
+
+<style>
+  /* Wide article: prose on the left, a photo rail on the right that stretches
+     to the prose's exact height so both columns end together. */
+  .post { max-width: 1140px; padding: 1rem 0 4rem; --measure: 680px; --rail: 340px; }
+  .post-back { display: inline-block; margin-bottom: 2rem; color: var(--muted); font-size: 0.85rem; text-decoration: none; transition: color 0.2s ease; }
+  .post-back:hover { color: var(--fg); }
+  /* Must be static: the global `header { position: sticky }` rule in SiteLayout
+     would otherwise pin this <header> to the top and overlap the body on scroll. */
+  .post-head { position: static; margin-bottom: 2.4rem; max-width: var(--measure); }
+
+  .post-grid { display: grid; grid-template-columns: minmax(0, var(--measure)) var(--rail); column-gap: 2.8rem; align-items: stretch; }
+  .post-grid--single { display: block; }
+  .post-grid--single .post-body :global(p),
+  .post-grid--single .post-body :global(h2),
+  .post-grid--single .post-body :global(h3) { max-width: var(--measure); }
+  .post-meta { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.8rem; }
+  .post-title { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; }
+  .post-sub { margin-top: 0.7rem; font-size: 1.1rem; color: var(--muted); line-height: 1.6; }
+
+  /* Slotted prose — styled via :global since the slot content carries the
+     page component's scope, not this layout's. Scoped under .post-body. */
+  /* Keep the reading measure narrow and left-aligned; figures escape to the right. */
+  .post-body :global(p),
+  .post-body :global(h2),
+  .post-body :global(h3),
+  .post-body :global(ul),
+  .post-body :global(ol),
+  .post-body :global(blockquote) { max-width: var(--measure); }
+  .post-body :global(p) { font-size: 1.05rem; line-height: 1.85; margin: 1.25rem 0; color: rgba(var(--fg-rgb), 0.92); }
+  .post-body :global(p:first-child) { margin-top: 0; }
+  .post-body :global(strong) { font-weight: 600; color: var(--fg); }
+  .post-body :global(em) { font-style: italic; }
+  .post-body :global(a) { color: var(--link); text-decoration: none; border-bottom: 1px solid rgba(var(--fg-rgb), 0.18); }
+  .post-body :global(a:hover) { border-bottom-color: var(--link); }
+  .post-body :global(code) { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.88em; background: var(--surface); padding: 0.12em 0.4em; border-radius: 5px; }
+
+  /* Right photo rail — the inner box is absolutely positioned so the rail
+     itself contributes no height; the grid row is driven entirely by the
+     prose, and the rail stretches to match. Figures then split that height
+     evenly, so the two columns always end at the same line. */
+  .post-rail { position: relative; }
+  .post-rail-inner { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 1.4rem; }
+  .post-rail figure { flex: 1 1 0; min-height: 0; margin: 0; display: flex; flex-direction: column; }
+  .post-rail img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; border-radius: 12px; border: 1px solid rgba(var(--fg-rgb), 0.1); cursor: zoom-in; transition: filter 0.2s ease; }
+  .post-rail img:hover { filter: brightness(1.06); }
+  .post-rail figcaption { flex: 0 0 auto; margin-top: 0.5rem; font-size: 0.8rem; color: var(--muted); text-align: center; }
+
+  /* Inline figures inside prose (used by single-column posts) stay full-measure. */
+  .post-body :global(figure) { margin: 2rem 0; max-width: var(--measure); }
+  .post-body :global(figure img) { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(var(--fg-rgb), 0.1); }
+  .post-body :global(figure img[data-zoom]) { cursor: zoom-in; }
+  .post-body :global(figure video) { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(var(--fg-rgb), 0.1); background: #000; }
+  .post-body :global(figcaption) { margin-top: 0.6rem; font-size: 0.82rem; color: var(--muted); text-align: center; }
+
+  /* Narrow screens: single column, rail drops below prose as normal stacked photos. */
+  @media (max-width: 1080px) {
+    .post { max-width: 720px; }
+    .post-grid { display: block; }
+    .post-rail { position: static; margin-top: 2rem; }
+    .post-rail-inner { position: static; gap: 2rem; }
+    .post-rail figure { flex: none; }
+    .post-rail img { flex: none; height: auto; max-height: 70vh; }
+  }
+
+  /* Download chip (e.g. seminar slides PDF). */
+  .post-body :global(.post-file) { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem; padding: 0.65rem 1.1rem; border: 1px solid rgba(var(--fg-rgb), 0.16); border-radius: 10px; font-size: 0.9rem; color: var(--fg); text-decoration: none; transition: background 0.2s ease; }
+  .post-body :global(.post-file:hover) { background: rgba(var(--fg-rgb), 0.06); }
+</style>

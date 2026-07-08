@@ -1,10 +1,9 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import { posts as allPosts } from '../data/posts.js';
 
-// TODO: 글이 생기면 여기에 추가하세요. (date 는 YYYY-MM-DD, href 는 글 링크)
-const posts = [
-  // { date: '2026-06-01', title: '[글 제목]', desc: '[한 줄 요약]', href: '#' },
-];
+// Newest first (data file is already ordered, but sort defensively).
+const posts = [...allPosts].sort((a, b) => (a.date < b.date ? 1 : -1));
 ---
 <SiteLayout title="Blog · Chaeyoung Lee" active="blog">
   <section class="page-wrap">
@@ -16,10 +15,10 @@ const posts = [
       <ul class="post-list">
         {posts.map((p) => (
           <li class="post-item reveal">
-            <a href={p.href}>
+            <a href={`/blog/${p.slug}`}>
               <span class="post-date">{p.date}</span>
               <span class="post-title">{p.title}</span>
-              <span class="post-desc">{p.desc}</span>
+              <span class="post-desc">{p.description}</span>
             </a>
           </li>
         ))}
