@@ -1,0 +1,28 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import PhotoStrip from '../../components/PhotoStrip.astro';
+const dir = '/assets/img/blog/mamba-lab-seminar';
+const paper = `${dir}/2026-01-23_01.jpeg`;
+const paperCap = 'My printout of the Mamba paper — where the equations finally clicked.';
+// Right rail: the annotated paper (photo). Matches the drift-submitted layout.
+const rail = [
+  { src: paper, alt: 'A printout of the Mamba paper covered in colourful handwritten annotations.', caption: paperCap },
+];
+const clipCap = 'Studying and prepping the seminar in the small hours. (02:21)';
+---
+<BlogPost slug="mamba-lab-seminar" rail={rail}>
+  <p>While DRIFT was under review — that stretch where you don't yet know whether a paper is in or out — we started thinking about what could come next. One idea was to bring the <strong>Mamba</strong> architecture into the work, as a way to push the research further.</p>
+
+  <p>So that the team and I would actually understand it before building on it, I gave a lab seminar walking through the paper: <em>"Mamba: Linear-Time Sequence Modeling with Selective State Spaces."</em></p>
+
+  <p>The appeal is simple to state and hard to achieve: Transformers are powerful but their attention costs <strong>O(L²)</strong>, while RNNs infer fast but struggle to hold long context. Mamba goes after both at once — RNN-speed inference with Transformer-level quality. What makes that work is <strong>selection</strong>: letting the state-space model's parameters depend on the input, so it can decide what to remember and what to forget instead of treating every token the same.</p>
+
+  <p>Preparing the talk was the real lesson. It was only while building the slides that the equations — and the selection mechanism itself — finally clicked for me.</p>
+
+  <figure>
+    <video src={`${dir}/2026-01-23_02.mp4`} controls preload="metadata" playsinline></video>
+    <figcaption>{clipCap}</figcaption>
+  </figure>
+
+  <p><a class="post-file" href="/assets/pdf/blog/260123-mamba-chaeyoung-lee.pdf" target="_blank" rel="noopener noreferrer">📄 Slides — Mamba paper review (PDF)</a></p>
+</BlogPost>
