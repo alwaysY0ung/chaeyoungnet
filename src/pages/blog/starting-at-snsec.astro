@@ -1,0 +1,24 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+const dir = '/assets/img/blog/starting-at-snsec';
+const term = `${dir}/2025-03-28_01.jpeg`;
+const termCap = 'Day one on the workstation named `lab` — the shell history: Miniforge, nvidia-smi, ssh.';
+// Right rail: the first weeks around the lab.
+const rail = [
+  { src: `${dir}/2025-03-28_02.jpeg`, alt: 'Mirror selfie in the elevator on the way in.', caption: 'On my way in during those first weeks.' },
+];
+---
+<BlogPost slug="starting-at-snsec" rail={rail}>
+  <p>In the second semester of 2024 I took <strong>Server Administration and Security</strong> with Professor Seonghoon Jeong. It's also the course that led me into <strong>SNOROSE</strong> as a DevOps. By the end of it I wanted to see what research looked like, so I asked Prof. Jeong for a meeting.</p>
+
+  <p>I brought a PDF of my previous activities record to that meeting. It gave us something concrete to talk about, and a few days later I was setting up a desk at the <strong>System &amp; Network Security Lab</strong>.</p>
+
+  <p>Day one was one I'd been looking forward to. A workstation named <code>lab</code>, a GPU I'd only read about (<code>nvidia-smi</code>, an RTX 4070 Ti SUPER), and connecting to it from my own laptop over SSH — once I figured out that the machine's name, <code>lab</code>, stands in for its IP address.</p>
+
+  <figure>
+    <img src={term} alt="A terminal on the lab workstation showing the shell history from the first-day setup." loading="lazy" data-zoom={term} data-cap={termCap} />
+    <figcaption>{termCap}</figcaption>
+  </figure>
+
+  <p>Then Prof. Jeong handed me the task for my <strong>first semester as an undergrad researcher</strong>: reproduce X-CANIDS, the lab's in-vehicle intrusion detection model, and push past it.</p>
+</BlogPost>
