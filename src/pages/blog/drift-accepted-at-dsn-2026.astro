@@ -1,0 +1,24 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+const dir = '/assets/img/blog/drift-accepted-at-dsn-2026';
+const shot = `${dir}/2026-03-19_01.jpeg`;
+const shotCap = "The message that lit up my phone that night.";
+const rail = [
+  { src: shot, alt: 'KakaoTalk message from my advisor telling me the paper was accepted.', caption: shotCap },
+];
+---
+<BlogPost slug="drift-accepted-at-dsn-2026" rail={rail}>
+  <p><strong>DRIFT is accepted at DSN 2026.</strong></p>
+
+  <p>I couldn't be more thrilled — the result of my very first project has actually paid off.</p>
+
+  <p>The funny part is how I find out. Prof. Jeong almost never messages late at night, so when his name lights up my phone, my first thought isn't <em>the paper</em> — it's that I've broken the <strong>NAS</strong>, our lab's shared storage. An acceptance doesn't even cross my mind.</p>
+
+  <p>It's the opposite. I tell him I think I'm going to cry. (He says I'm allowed to.)</p>
+
+  <p>Now I can say what's in it. To check that it holds up as DGAs keep evolving, DRIFT is evaluated on <strong>nine years of data — over 260 million domains</strong> — with real-world malware samples from a collaboration with <strong>Fraunhofer FKIE</strong> in Germany.</p>
+
+  <p>Chaeri and I are <strong>the co-first authors</strong>. We were both third-year undergrads at Sookmyung when we started this — I'm now in my fourth year, my seventh semester — and I'm part of the first cohort of the <strong>Division of AI Engineering</strong>, so having our first paper land at DSN, one of the top venues in dependability and security, still hasn't sunk in.</p>
+
+  <p>I'm most grateful to the two people behind it: my colleague <strong>Chaeri</strong>, and <strong>Prof. Jeong</strong>, who has guided us the whole way. This paper is as much theirs as it is mine.</p>
+</BlogPost>
