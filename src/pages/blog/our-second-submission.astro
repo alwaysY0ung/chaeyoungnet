@@ -1,0 +1,31 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import PhotoStrip from '../../components/PhotoStrip.astro';
+
+const dir = '/assets/img/blog/our-second-submission';
+// Right-rail photos: the morning-after grind and the submitted-at-last moment.
+const rail = [
+  { src: `${dir}/2026-05-31_05_ts.jpeg`, alt: 'Slumped at the desk the morning after the all-nighter.', caption: 'The morning after the all-nighter, still at it. (11:20)' },
+  { src: `${dir}/2026-05-31_08.jpeg`, alt: 'Two of us throwing peace signs at the submission console.', caption: 'Submitted — peace signs at the console. (23:56)' },
+];
+// Everything else → the hover-to-play strip below.
+const extras = [
+  { src: `${dir}/2026-05-31_01.jpeg`, alt: 'Waiting for Prof. Jeong. (18:30)' },
+  { src: `${dir}/2026-05-31_02.jpeg`, alt: 'Outfit check on the way to the lab.' },
+  { src: `${dir}/2026-05-31_03.jpeg`, alt: 'During a lab meeting.' },
+  { src: `${dir}/2026-05-31_04_ts.jpeg`, alt: '3 a.m. — delirious enough to break into a dance. (03:20)' },
+  { src: `${dir}/2026-05-31_06.jpeg`, alt: '“True oneness with the work” — all of us flat out, hours to the deadline.' },
+  { src: `${dir}/2026-05-31_07.jpeg`, alt: 'The final push — checking it over before we hit submit. (23:50)' },
+];
+---
+<BlogPost slug="our-second-submission" rail={rail}>
+  <p>Today I submitted our second paper.</p>
+
+  <p>This one turns the lens on the data itself. DGA detection leans on a "benign" list as the clean half of its dataset — most often <strong>Tranco</strong>, a research ranking of popular domains. But that list isn't actually clean: malicious and DGA-generated domains leak into it, quietly contaminating the ground truth a detector is supposed to learn from. Our paper is about detecting and <strong>cleansing that contamination</strong> in our DGA dataset, Tranco especially.</p>
+
+  <p>This one meant a lot to me — it was a chance to resolve the questions our previous work had left me with.</p>
+
+  <p>Grateful again to my dear <strong>Chaeri</strong>, who was with me through this one too, and to <strong>Prof. Jeong</strong>. Hope it goes well — again.</p>
+
+  <PhotoStrip slot="after" items={extras} />
+</BlogPost>
