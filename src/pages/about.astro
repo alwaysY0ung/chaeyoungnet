@@ -19,8 +19,23 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 
     <div class="about-block reveal">
       <h2 class="about-h" data-en="Education" data-ko="학력">Education</h2>
-      <ul class="about-ul">
-        <li>Undergraduate Student, Division of Artificial Intelligence Engineering (minoring in Big Data), Sookmyung Women's University, <span class="about-when">2023&ndash;Current</span> · <span class="about-when">GPA 4.45/4.5</span></li>
+      <ul class="edu-list">
+        <li class="edu-item">
+          <span class="edu-badge">MS</span>
+          <div class="edu-body">
+            <p class="edu-degree">M.S., Division of Artificial Intelligence Engineering</p>
+            <p class="edu-school">Sookmyung Women's University</p>
+            <p class="edu-meta"><span class="about-when">Sep 2026&ndash;Current</span> · <span class="about-when">GPA 4.5/4.5</span> · Advisor: Prof. Seonghoon Jeong</p>
+          </div>
+        </li>
+        <li class="edu-item">
+          <span class="edu-badge">BS</span>
+          <div class="edu-body">
+            <p class="edu-degree">B.S., Division of Artificial Intelligence Engineering <span class="about-tag">Early Graduation</span></p>
+            <p class="edu-school">Sookmyung Women's University <span class="about-muted">(minoring in Big Data)</span></p>
+            <p class="edu-meta"><span class="about-when">2023&ndash;Aug 2026</span> · <span class="about-when">GPA 4.45/4.5</span></p>
+          </div>
+        </li>
       </ul>
     </div>
 
@@ -95,6 +110,18 @@ import SiteLayout from '../layouts/SiteLayout.astro';
   .about-ul a { color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
   .about-when { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.86rem; color: var(--muted); }
   .about-muted { color: var(--muted); }
+  .about-tag {
+    display: inline-block;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+    color: var(--link);
+    background: rgba(var(--fg-rgb), 0.06);
+    border: 1px solid color-mix(in srgb, var(--link) 35%, transparent);
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+    margin-left: 0.15rem;
+    vertical-align: middle;
+  }
   .about-sub { list-style: none; margin: 0.45rem 0 0.2rem; padding: 0; }
   .about-sub > li { position: relative; padding-left: 1.1rem; margin-bottom: 0.35rem; font-size: 0.92rem; line-height: 1.6; color: var(--muted); }
   .about-sub > li::before { content: '–'; position: absolute; left: 0.1rem; }
@@ -118,4 +145,22 @@ import SiteLayout from '../layouts/SiteLayout.astro';
   .cert-title { font-size: 0.98rem; font-weight: 600; margin: 0 0 0.15rem; }
   .cert-issuer { font-size: 0.9rem; color: var(--fg); margin: 0 0 0.15rem; }
   .cert-date { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.8rem; color: var(--muted); margin: 0; }
+
+  .edu-list { list-style: none; margin: 0; padding: 0; }
+  .edu-item { display: flex; align-items: flex-start; gap: 0.9rem; padding: 0.75rem 0; border-bottom: 1px solid rgba(var(--fg-rgb), 0.08); }
+  .edu-item:last-child { border-bottom: none; }
+  .edu-badge {
+    flex: none;
+    width: 2.6rem; height: 2.6rem;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--link) 16%, transparent);
+    color: var(--link);
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+  }
+  .edu-body { padding-top: 0.05rem; }
+  .edu-degree { font-size: 0.98rem; font-weight: 600; margin: 0 0 0.15rem; }
+  .edu-school { font-size: 0.9rem; color: var(--fg); margin: 0 0 0.15rem; }
+  .edu-meta { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.8rem; color: var(--muted); margin: 0; }
 </style>
