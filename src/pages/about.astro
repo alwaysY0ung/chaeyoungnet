@@ -47,6 +47,36 @@ import SiteLayout from '../layouts/SiteLayout.astro';
         </li>
       </ul>
     </div>
+
+    <div class="about-block reveal">
+      <h2 class="about-h" data-en="Certificates" data-ko="자격증/수료증">Certificates</h2>
+      <ul class="cert-list">
+        <li class="cert-item">
+          <span class="cert-badge">KDATA</span>
+          <div class="cert-body">
+            <p class="cert-title">ADsP (Advanced Data Analytics Semi-Professional)</p>
+            <p class="cert-issuer">한국데이터산업진흥원</p>
+            <p class="cert-date">발행일: 2025년 12월</p>
+          </div>
+        </li>
+        <li class="cert-item">
+          <span class="cert-badge">KDATA</span>
+          <div class="cert-body">
+            <p class="cert-title">SQLD (SQL Developer)</p>
+            <p class="cert-issuer">한국데이터산업진흥원</p>
+            <p class="cert-date">발행일: 2025년 4월</p>
+          </div>
+        </li>
+        <li class="cert-item">
+          <span class="cert-badge">AWS</span>
+          <div class="cert-body">
+            <p class="cert-title">AWS Certified AI Practitioner</p>
+            <p class="cert-issuer">Amazon Web Services (AWS)</p>
+            <p class="cert-date">발행일: 2025년 4월</p>
+          </div>
+        </li>
+      </ul>
+    </div>
   </section>
 </SiteLayout>
 
@@ -69,4 +99,23 @@ import SiteLayout from '../layouts/SiteLayout.astro';
   .about-sub > li { position: relative; padding-left: 1.1rem; margin-bottom: 0.35rem; font-size: 0.92rem; line-height: 1.6; color: var(--muted); }
   .about-sub > li::before { content: '–'; position: absolute; left: 0.1rem; }
   @media (max-width: 900px) { .about-title { font-size: 1.9rem; } }
+
+  .cert-list { list-style: none; margin: 0; padding: 0; }
+  .cert-item { display: flex; align-items: flex-start; gap: 0.9rem; padding: 0.75rem 0; border-bottom: 1px solid rgba(var(--fg-rgb), 0.08); }
+  .cert-item:last-child { border-bottom: none; }
+  .cert-badge {
+    flex: none;
+    width: 2.6rem; height: 2.6rem;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+    background: rgba(var(--fg-rgb), 0.06);
+    color: var(--muted);
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.62rem; font-weight: 700; letter-spacing: 0.02em;
+    text-align: center; line-height: 1.1;
+  }
+  .cert-body { padding-top: 0.05rem; }
+  .cert-title { font-size: 0.98rem; font-weight: 600; margin: 0 0 0.15rem; }
+  .cert-issuer { font-size: 0.9rem; color: var(--fg); margin: 0 0 0.15rem; }
+  .cert-date { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.8rem; color: var(--muted); margin: 0; }
 </style>
