@@ -122,7 +122,6 @@ for (let y = Math.floor(timelineMin / 12); y <= Math.ceil(timelineMax / 12); y++
               <span class="gantt-axis-tick" style={`left:${y.pct}%`}>{y.label}</span>
             ))}
           </div>
-          <div class="gantt-projects-label">Projects <span class="about-muted">({projects.length})</span></div>
           <div class="gantt-projects" style={`height:${28 + maxStack * 10}px`}>
             <div class="gantt-projects-track"></div>
             {projectMarkers.map((m) => (
@@ -261,8 +260,7 @@ for (let y = Math.floor(timelineMin / 12); y <= Math.ceil(timelineMax / 12); y++
   .gantt-axis { position: relative; height: 1.1rem; margin: 0 7px; border-bottom: 1px solid rgba(var(--fg-rgb), 0.12); }
   .gantt-axis-tick { position: absolute; bottom: 0.35rem; transform: translateX(-50%); font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.7rem; color: var(--muted); }
   .gantt-axis-tick::after { content: ''; position: absolute; left: 50%; bottom: -0.35rem; width: 1px; height: 0.35rem; background: rgba(var(--fg-rgb), 0.2); }
-  .gantt-projects-label { margin: 0.7rem 7px 0.3rem; font-size: 0.84rem; font-weight: 600; }
-  .gantt-projects { position: relative; margin: 0 7px 0.2rem; }
+  .gantt-projects { position: relative; margin: 0.9rem 7px 0.2rem; }
   .gantt-projects-track { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(var(--fg-rgb), 0.08); }
   .gantt-projects-dot {
     position: absolute; width: 7px; height: 7px; border-radius: 50%;
