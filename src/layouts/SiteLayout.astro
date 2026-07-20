@@ -68,8 +68,12 @@ const { title = 'Chaeyoung Lee', active = '' } = Astro.props;
       .nav-burger { display: none; background: transparent; border: none; cursor: pointer; color: var(--fg); padding: 0.3rem; border-radius: 8px; align-items: center; justify-content: center; }
       .nav-burger:hover { background: rgba(var(--fg-rgb), 0.10); }
       .nav-mobile-extra { display: none; }
-      @media (max-width: 900px) {
-        /* Full-width sticky bar: logo left, hamburger pinned far right. */
+      @media (max-width: 1180px) {
+        /* Full-width sticky bar: logo left, hamburger pinned far right.
+           Below this width the full nav pill runs wide enough to collide
+           with the fixed-position .top-right controls (seen e.g. on
+           portrait-rotated monitors ~1080-1150px wide), so switch over
+           before that overlap can happen. */
         .nav-container { gap: 0.75rem; width: 100%; justify-content: space-between; border-radius: 16px; }
         .nav-burger { display: inline-flex; order: 2; }
         .logo { order: 1; }
