@@ -1,5 +1,69 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import { projects, projectSlug } from '../data/projects.js';
+
+// Horizontal timeline for "Affiliation & Activities" — each entry needs a
+// start/end month to be placed on the axis (undated roles are listed separately).
+// Pink markers below the axis are projects (from /projects): one dot per
+// project, positioned by year+quarter and stacked when a quarter has more
+// than one, each deep-linking to its card on /projects.
+const NOW = [2026, 7]; // "today" for open-ended ("Current") roles
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const QUARTER_MONTH = { Q1: 1, Q2: 4, Q3: 7, Q4: 10 };
+const monthIndex = ([y, m]) => y * 12 + m;
+const monthLabel = ([y, m]) => `${MONTH_NAMES[m - 1]} ${y}`;
+
+const timelineEntries = [
+  { label: 'SNSec Lab', start: [2025, 3], current: true },
+  { label: 'Snorose', start: [2025, 2], end: [2026, 1] },
+  { label: 'SOLUX', start: [2024, 3], end: [2025, 2] },
+  { label: 'Ggumim-eomneun Salamdeul', start: [2024, 2], end: [2024, 10] },
+  { label: 'Math Instructor', start: [2023, 5], end: [2024, 12] },
+];
+
+const projectIdx = (p) => monthIndex([Number(p.year), QUARTER_MONTH[p.q] || 1]);
+const stackCounts = new Map();
+for (const p of projects) {
+  const key = `${p.year}-${p.q}`;
+  stackCounts.set(key, (stackCounts.get(key) || 0) + 1);
+}
+const maxStack = Math.max(...stackCounts.values());
+
+const timelineMin = Math.min(...timelineEntries.map((e) => monthIndex(e.start)), ...projects.map(projectIdx));
+const timelineMax = Math.max(...timelineEntries.map((e) => monthIndex(e.current ? NOW : e.end)), ...projects.map(projectIdx));
+const timelineSpan = timelineMax - timelineMin;
+
+const timeline = timelineEntries.map((e) => {
+  const s = monthIndex(e.start);
+  const eIdx = monthIndex(e.current ? NOW : e.end);
+  return {
+    label: e.label,
+    left: ((s - timelineMin) / timelineSpan) * 100,
+    width: Math.max(((eIdx - s) / timelineSpan) * 100, 4),
+    range: e.current ? `${monthLabel(e.start)} – Current` : `${monthLabel(e.start)} – ${monthLabel(e.end)}`,
+    current: !!e.current,
+  };
+});
+
+const stackSeen = new Map();
+const projectMarkers = projects.map((p) => {
+  const key = `${p.year}-${p.q}`;
+  const stackIndex = stackSeen.get(key) || 0;
+  stackSeen.set(key, stackIndex + 1);
+  return {
+    pct: ((projectIdx(p) - timelineMin) / timelineSpan) * 100,
+    title: p.title,
+    quarter: `${p.q} ${p.year}`,
+    href: `/projects#${projectSlug(p.title)}`,
+    stackIndex,
+  };
+});
+
+const timelineYears = [];
+for (let y = Math.floor(timelineMin / 12); y <= Math.ceil(timelineMax / 12); y++) {
+  const pct = ((y * 12 + 1 - timelineMin) / timelineSpan) * 100;
+  if (pct >= 0 && pct <= 100) timelineYears.push({ label: String(y), pct });
+}
 ---
 <SiteLayout title="About · Chaeyoung Lee" active="about">
   <section class="about">
@@ -49,10 +113,54 @@ import SiteLayout from '../layouts/SiteLayout.astro';
     </div>
 
     <div class="about-block reveal">
-      <h2 class="about-h" data-en="Previous Affiliation & Activities" data-ko="이전 소속 & 활동">Previous Affiliation &amp; Activities</h2>
+      <h2 class="about-h" data-en="Affiliation & Activities" data-ko="소속 & 활동">Affiliation &amp; Activities</h2>
+
+      <div class="gantt-scroll">
+        <div class="gantt">
+          <div class="gantt-axis">
+            {timelineYears.map((y) => (
+              <span class="gantt-axis-tick" style={`left:${y.pct}%`}>{y.label}</span>
+            ))}
+          </div>
+          <div class="gantt-projects-label">Projects <span class="about-muted">({projects.length})</span></div>
+          <div class="gantt-projects" style={`height:${28 + maxStack * 10}px`}>
+            <div class="gantt-projects-track"></div>
+            {projectMarkers.map((m) => (
+              <a
+                class="gantt-projects-dot"
+                style={`left:${m.pct}%; bottom:${m.stackIndex * 10}px`}
+                href={m.href}
+                title={`${m.title} (${m.quarter})`}
+                aria-label={`${m.title} (${m.quarter})`}
+              ></a>
+            ))}
+          </div>
+          <div class="gantt-body">
+            {timeline.map((it) => (
+              <div class="gantt-row">
+                <div class="gantt-row-track"></div>
+                <div class="gantt-row-line" style={`left:${it.left}%; width:${it.width}%`}>
+                  <span class="gantt-row-dot gantt-row-dot--start"></span>
+                  {it.current ? <span class="gantt-row-dot gantt-row-dot--current"></span> : <span class="gantt-row-dot gantt-row-dot--end"></span>}
+                </div>
+                <span class="gantt-row-label" style={`left:${it.left}%`}>{it.label}</span>
+                <span class="gantt-row-date" style={`left:${it.left}%`}>{it.range}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div class="gantt-legend">
+        <span class="gantt-legend-item"><span class="gantt-legend-dot gantt-legend-dot--role"></span>Role / activity</span>
+        <span class="gantt-legend-item"><span class="gantt-legend-dot gantt-legend-dot--project"></span><a href="/projects">Project</a> — click a dot</span>
+      </div>
+
       <ul class="about-ul">
         <li>
-          <strong>DevOps Engineer</strong>, <a href="https://www.snorose.com/" target="_blank" rel="noopener noreferrer">Snorose</a> <span class="about-muted">(a Sookmyung Women's University community platform)</span>
+          <strong>Researcher</strong>, SNSec Lab <span class="about-muted">(Sookmyung Women's University)</span> · <span class="about-when">Mar 2025&ndash;Current</span>
+        </li>
+        <li>
+          <strong>DevOps Engineer</strong>, <a href="https://www.snorose.com/" target="_blank" rel="noopener noreferrer">Snorose</a> <span class="about-muted">(a Sookmyung Women's University community platform)</span> · <span class="about-when">Feb 2025&ndash;Jan 2026</span>
           <ul class="about-sub">
             <li>Maintained scalable AWS infrastructure and CI/CD pipelines using GitHub Actions.</li>
             <li>Built real-time monitoring systems (Prometheus, Grafana, Loki).</li>
@@ -60,6 +168,16 @@ import SiteLayout from '../layouts/SiteLayout.astro';
             <li><a href="https://snorose.notion.site/DevOps-2c07ef0aa3bf805e82c7e79dc847a952" target="_blank" rel="noopener noreferrer">Review on DevOps activities ↗</a></li>
           </ul>
         </li>
+        <li>
+          <strong>Backend Developer</strong>, <a href="https://www.sm-solux.dev/project" target="_blank" rel="noopener noreferrer">SOLUX</a> <span class="about-muted">(Sookmyung Women's University SW development club)</span> · <span class="about-when">Mar 2024&ndash;Feb 2025</span>
+        </li>
+        <li>
+          <strong>External Affairs Deputy Head (대외사업부 차장)</strong>, Ggumim-eomneun Salamdeul <span class="about-muted">(꾸밈없는사람들 · People Without Pretense — a non-profit dedicated to helping students discover their aptitudes and future career paths)</span> · <span class="about-when">Feb 2024&ndash;Oct 2024</span>
+          <ul class="about-sub">
+            <li>Designed and facilitated interactive mentoring programs combining lectures and hands-on workshops, focusing on self-discovery and vision building rather than traditional academic tutoring.</li>
+          </ul>
+        </li>
+        <li><strong>Math Instructor</strong> <span class="about-muted">(private tutoring)</span> · <span class="about-when">May 2023&ndash;Dec 2024</span></li>
       </ul>
     </div>
 
@@ -125,6 +243,45 @@ import SiteLayout from '../layouts/SiteLayout.astro';
   .about-sub { list-style: none; margin: 0.45rem 0 0.2rem; padding: 0; }
   .about-sub > li { position: relative; padding-left: 1.1rem; margin-bottom: 0.35rem; font-size: 0.92rem; line-height: 1.6; color: var(--muted); }
   .about-sub > li::before { content: '–'; position: absolute; left: 0.1rem; }
+
+  .gantt-scroll { overflow-x: auto; margin: 1.2rem 0 1.8rem; }
+  .gantt { position: relative; min-width: 480px; padding-top: 1.3rem; }
+  .gantt-axis { position: relative; height: 1.1rem; margin: 0 7px; border-bottom: 1px solid rgba(var(--fg-rgb), 0.12); }
+  .gantt-axis-tick { position: absolute; bottom: 0.35rem; transform: translateX(-50%); font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.7rem; color: var(--muted); }
+  .gantt-axis-tick::after { content: ''; position: absolute; left: 50%; bottom: -0.35rem; width: 1px; height: 0.35rem; background: rgba(var(--fg-rgb), 0.2); }
+  .gantt-projects-label { margin: 0.7rem 7px 0.3rem; font-size: 0.84rem; font-weight: 600; }
+  .gantt-projects { position: relative; margin: 0 7px 0.2rem; }
+  .gantt-projects-track { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(var(--fg-rgb), 0.08); }
+  .gantt-projects-dot {
+    position: absolute; width: 7px; height: 7px; border-radius: 50%;
+    background: #f0808f; transform: translate(-50%, 50%);
+    cursor: pointer; transition: transform 0.15s ease;
+  }
+  .gantt-projects-dot:hover { transform: translate(-50%, 50%) scale(1.6); }
+  .gantt-body { position: relative; padding: 0.4rem 7px 0; }
+  .gantt-row { position: relative; height: 3rem; }
+  .gantt-row-track { position: absolute; left: 0; right: 0; top: 1.55rem; height: 1px; background: rgba(var(--fg-rgb), 0.08); }
+  .gantt-row-line { position: absolute; top: 1.5rem; height: 3px; border-radius: 2px; background: var(--link); }
+  .gantt-row-dot { position: absolute; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: var(--link); transform: translate(-50%, -50%); }
+  .gantt-row-dot--start { left: 0; }
+  .gantt-row-dot--end { left: 100%; }
+  .gantt-row-dot--current {
+    left: 100%; background: var(--bg); border: 2px solid var(--link); box-sizing: border-box;
+    animation: gantt-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes gantt-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--link) 35%, transparent); }
+    50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--link) 12%, transparent); }
+  }
+  @media (prefers-reduced-motion: reduce) { .gantt-row-dot--current { animation: none; } }
+  .gantt-row-label { position: absolute; top: 0; transform: translateX(0); font-size: 0.84rem; font-weight: 600; white-space: nowrap; }
+  .gantt-row-date { position: absolute; top: 1.95rem; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
+  .gantt-legend { display: flex; flex-wrap: wrap; gap: 1.2rem; margin: 0.5rem 0 1.6rem; font-size: 0.74rem; color: var(--muted); }
+  .gantt-legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .gantt-legend-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .gantt-legend-dot--role { background: var(--link); }
+  .gantt-legend-dot--project { background: #f0808f; }
+  .gantt-legend a { color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
   @media (max-width: 900px) { .about-title { font-size: 1.9rem; } }
 
   .cert-list { list-style: none; margin: 0; padding: 0; }
