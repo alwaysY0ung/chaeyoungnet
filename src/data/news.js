@@ -4,6 +4,14 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 export const news = [
   {
+    date: 'Jul 15, 2026',
+    text: 'Our paper, “Cleansing Lable Contamination in Popularity-based Ranking Lists for Robust DGA Detection” (Chaeri Jung*, Chaeyoung Lee*, Seonghoon Jeong), has been accepted at the IEEE International Conference on Future Machine Learning and Data Science (FMLDS) 2026. <span style="color: var(--muted, #888); font-style: italic;">*Equal contribution</span>'
+  },
+  {
+    date: 'Jul 8, 2026',
+    text: 'Attended a special session on reverse engineering for 5 days, covering how computers process binaries — including x32dbg, PE file structure, control flow graphs (CFGs), BinDiff.',
+  },
+  {
     date: 'Jun 3, 2026',
     text: 'Awarded an IEEE/IFIP DSN 2026 Student Travel Grant — supporting travel to present “DRIFT: Drift-Resilient Invariant-Feature Transformer for DGA Detection” at the conference in Charlotte, North Carolina. <a href="https://chaeri.net" target="_blank" rel="noopener noreferrer" style="color: var(--link); font-weight: 600; text-decoration: none;">Chaeri Jung</a> and I were each selected by the DSN’26 Student Travel Grant Committee, co-chaired by Meera Sridhar and Domenico Cotroneo.',
   },
@@ -17,6 +25,6 @@ export const news = [
   },
   {
     date: 'Apr 27, 2026',
-    text: 'Our paper “DRIFT: Drift-Resilient Invariant-Feature Transformer for DGA Detection” (Chaeyoung Lee and Chaeri Jung, equal contribution) was accepted to IEEE/IFIP DSN’26.',
+    text: 'Our paper, "DRIFT: Drift-Resilient Invariant-Feature Transformer for DGA Detection" (Chaeyoung Lee*, Chaeri Jung*, Seonghoon Jeong), has been accepted to IEEE/IFIP DSN\'26. <span style="color: var(--muted, #888); font-style: italic;">*Equal contribution</span>',
   },
 ];
