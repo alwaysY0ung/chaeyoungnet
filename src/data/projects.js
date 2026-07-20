@@ -28,11 +28,13 @@ export const projects = [
   },
   {
     year: "2025", q: "Q1", tags: ["infra", "devops"], title: "Snorose infrastructure",
+    href: "https://github.com/snorose",
     desc: "Built and operated the cloud infrastructure for the Snorose organization: servers, databases, and credential and access management.",
   },
   {
     year: "2024", q: "Q4", tags: ["hackathon", "backend"], title: "ReadIT — DACOS × SOLUX hackathon",
     award: "🏆 Grand Prize",
+    href: "https://github.com/Team4-ReadIT",
     desc: "Grand Prize at the 2024 DACOS & SOLUX joint hackathon. ReadIT summarizes IT news for your target job role: AI article summarization, IT-trend word clouds, personalized recommendations, mind-map scrapbooking with highlights and memos, and daily Naver IT-news crawling. Built the backend (Spring Boot / Java, AWS S3 + RDS MySQL, Docker / Jenkins / EC2).",
   },
   {
@@ -41,12 +43,13 @@ export const projects = [
   },
   {
     year: "2024", q: "Q3", tags: ["dev", "backend"], title: "Gift Moment",
+    href: "https://github.com/luckynode",
     desc: "SOLUX club project (LuckyNode). A birthday gift-funding and letter-archiving platform: wishlist management, letter writing, KakaoPay-based gifting, and account transfers. Built the backend (Node.js / Express, AWS RDS, EC2).",
   },
   {
     year: "2024", q: "Q3", tags: ["SW·HW", "web"], title: "LineSong",
     award: "🏆 2nd Place",
-    href: "https://github.com/LineSong/LineSong_Web"
+    href: "https://github.com/LineSong/LineSong_Web",
     desc: "MEIT team project. A SW/HW convergence system that uses a web app with fixed and mobile robots to ease on-campus sharing events and waiting-line order. Built the web/server side (Node.js).",
   },
   {
@@ -61,14 +64,17 @@ export const projects = [
   },
   {
     year: "2024", q: "Q1", tags: ["AI", "accessibility"], title: "empAthI · Accesight",
+    href: "https://github.com/alwaysY0ung/empAthI",
     desc: "A web-accessibility service for the visually impaired that augments screen readers by analyzing HTML and page imagery to describe a site's layout, and enables hands-free web control via camera and microphone (gesture and voice).",
   },
   {
     year: "2024", q: "Q1", tags: ["dev", "Java"], title: "Univ-Study-Manager",
+    href: "https://github.com/alwaysY0ung/Univ-Study-Manager",
     desc: "A team-built academic management app: course and assignment databases surface today's classes and upcoming tasks, compute semester GPA with achievement-trend statistics, sync via the Google Calendar API, and use an NLP API for learn-by-explaining.",
   },
   {
     year: "2024", q: "Q1", tags: ["AI", "web"], title: "InnoVel",
+    href: "https://github.com/solux-innovel",
     desc: "SOLUX 2024 dev project. An AI writing aid for aspiring web-novel authors: choose a genre, theme, or plot and it recommends story plots (OpenAI GPT-3.5) so beginners can create and share novels. Built the backend (Spring Boot / Java, MySQL / RDS).",
   },
   {
