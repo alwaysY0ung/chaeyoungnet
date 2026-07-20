@@ -1,58 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import { projects, projectSlug } from '../data/projects.js';
 
-// Single source of truth for Projects — add an entry and both the
-// right-side cards and the left-side code panel update automatically.
-// Newest first (year + quarter from the JUMP log dates). Only SURF carries a public GitHub link.
-const projects = [
-  {
-    year: "2026", q: "Q1", tags: ["security", "ML"], title: "SURF — AI secure-DNS",
-    href: "https://github.com/ChaeChae-SnSec",
-    desc: "Real-time secure-DNS that blocks malicious and DGA domains with an AI model: a hybrid-Transformer detector with TLD-aware multi-task learning, an Unbound-based DNS filter with Redis caching and Prometheus metrics, a Flask reporting server, and a browser extension. Productized from the DRIFT research.",
-  },
-  {
-    year: "2025", q: "Q3", tags: ["dev", "automation"], title: "Crawler alert bot",
-    desc: "A web-crawling bot that monitors pages for new or changed content and pushes Slack notifications. Built during Snorose and operated on AWS.",
-  },
-  {
-    year: "2025", q: "Q2", tags: ["AWS", "ML"], title: "Smart-factory energy forecasting & dashboard",
-    award: "🏆 Grand Prize",
-    desc: "Team lead (4 members) · Grand Prize (1st place). Forecasts power use, electricity cost, and carbon emissions from hourly factory sensor data, flags anomalies, and visualizes them in a Streamlit web app. Built end-to-end on AWS SageMaker (cloud EDA, anomaly-detection logic, model training, inference, and deployment), with a design that extends to real-time IoT data streams. Part of the AINATION-run AWS certification & data-analytics program (IITP / MSIT; Sookmyung SW-centric university program).",
-  },
-  {
-    year: "2025", q: "Q1", tags: ["infra", "devops"], title: "Snorose infrastructure",
-    desc: "Built and operated the cloud infrastructure for the Snorose organization: servers, databases, and credential and access management.",
-  },
-  {
-    year: "2024", q: "Q4", tags: ["hackathon", "backend"], title: "ReadIT — DACOS × SOLUX hackathon",
-    award: "🏆 Grand Prize",
-    desc: "Grand Prize at the 2024 DACOS & SOLUX joint hackathon. ReadIT summarizes IT news for your target job role: AI article summarization, IT-trend word clouds, personalized recommendations, mind-map scrapbooking with highlights and memos, and daily Naver IT-news crawling. Built the backend (Spring Boot / Java, AWS S3 + RDS MySQL, Docker / Jenkins / EC2).",
-  },
-  {
-    year: "2024", q: "Q3", tags: ["dev", "backend"], title: "Gift Moment",
-    desc: "SOLUX club project (LuckyNode). A birthday gift-funding and letter-archiving platform: wishlist management, letter writing, KakaoPay-based gifting, and account transfers. Built the backend (Node.js / Express, AWS RDS, EC2).",
-  },
-  {
-    year: "2024", q: "Q3", tags: ["SW·HW", "web"], title: "LineSong",
-    desc: "MEIT team project. A SW/HW convergence system that uses a web app with fixed and mobile robots to ease on-campus sharing events and waiting-line order. Built the web/server side (Node.js).",
-  },
-  {
-    year: "2024", q: "Q1", tags: ["AI", "accessibility"], title: "empAthI · Accesight",
-    desc: "A web-accessibility service for the visually impaired that augments screen readers by analyzing HTML and page imagery to describe a site's layout, and enables hands-free web control via camera and microphone (gesture and voice).",
-  },
-  {
-    year: "2024", q: "Q1", tags: ["dev", "Java"], title: "Univ-Study-Manager",
-    desc: "A team-built academic management app: course and assignment databases surface today's classes and upcoming tasks, compute semester GPA with achievement-trend statistics, sync via the Google Calendar API, and use an NLP API for learn-by-explaining.",
-  },
-  {
-    year: "2024", q: "Q1", tags: ["AI", "web"], title: "InnoVel",
-    desc: "SOLUX 2024 dev project. An AI writing aid for aspiring web-novel authors: choose a genre, theme, or plot and it recommends story plots (OpenAI GPT-3.5) so beginners can create and share novels. Built the backend (Spring Boot / Java, MySQL / RDS).",
-  },
-  {
-    year: "2024", q: "Q1", tags: ["ML", "data"], title: "E-commerce customer segmentation",
-    desc: "DACON e-commerce customer-segmentation idea competition: RFM and cohort analysis to surface customer-behavior insights.",
-  },
-];
 const projectsCode =
   'const projects: Project[] = [\n' +
   projects
@@ -86,7 +35,7 @@ const projectsCode =
     </div>
     <div class="proj-list">
       {projects.map((p) => (
-        <article class="proj-card reveal">
+        <article class="proj-card reveal" id={projectSlug(p.title)}>
           <div class="proj-card-top"><span class="proj-year">{p.q ? `${p.q} ` : ''}{p.year}</span>{p.tags.map((t) => <span class="proj-tag">{t}</span>)}{p.award && <span class="proj-award">{p.award}</span>}</div>
           <h3>{p.title}</h3>
           <p>{p.desc}</p>
@@ -117,8 +66,9 @@ const projectsCode =
   :global(.code-kw) { color: #c678dd; } :global(.code-str) { color: #98c379; } :global(.code-num) { color: #d19a66; } :global(.code-punc) { color: rgba(var(--fg-rgb), 0.45); }
   html.dark .code-body { color: rgba(var(--fg-rgb), 0.82); }
 
-  .proj-card { border: 1px solid rgba(var(--fg-rgb), 0.08); border-radius: 16px; padding: 1.6rem; background: var(--surface); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .proj-card { border: 1px solid rgba(var(--fg-rgb), 0.08); border-radius: 16px; padding: 1.6rem; background: var(--surface); scroll-margin-top: 6rem; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.6s ease; }
   .proj-card:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(var(--fg-rgb), 0.08); }
+  .proj-card:target { border-color: color-mix(in srgb, var(--link) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 18%, transparent); }
   .proj-card-top { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.7rem; }
   .proj-year { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.74rem; color: var(--muted); }
   .proj-tag { font-size: 0.7rem; color: var(--muted); border: 1px solid rgba(var(--fg-rgb), 0.14); padding: 0.16rem 0.55rem; border-radius: 100px; }
