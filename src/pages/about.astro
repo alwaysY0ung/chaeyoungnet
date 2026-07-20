@@ -172,10 +172,14 @@ for (let y = Math.floor(timelineMin / 12); y <= Math.ceil(timelineMax / 12); y++
           <strong>Backend Developer</strong>, <a href="https://www.sm-solux.dev/project" target="_blank" rel="noopener noreferrer">SOLUX</a> <span class="about-muted">(Sookmyung Women's University SW development club)</span> · <span class="about-when">Mar 2024&ndash;Feb 2025</span>
         </li>
         <li>
-          <strong>External Affairs Deputy Head (대외사업부 차장)</strong>, Ggumim-eomneun Salamdeul <span class="about-muted">(꾸밈없는사람들 · People Without Pretense — a non-profit dedicated to helping students discover their aptitudes and future career paths)</span> · <span class="about-when">Feb 2024&ndash;Oct 2024</span>
-          <ul class="about-sub">
-            <li>Designed and facilitated interactive mentoring programs combining lectures and hands-on workshops, focusing on self-discovery and vision building rather than traditional academic tutoring.</li>
-          </ul>
+          <strong>External Affairs Deputy Head (대외사업부 차장)</strong>, Ggumim-eomneun Salamdeul <span class="about-muted">(꾸밈없는사람들 · People Without Pretense)</span> · <span class="about-when">Feb 2024&ndash;Oct 2024</span>
+          <details class="about-toggle">
+            <summary>Details</summary>
+            <ul class="about-sub">
+              <li>A non-profit dedicated to helping students discover their aptitudes and future career paths.</li>
+              <li>Designed and facilitated interactive mentoring programs combining lectures and hands-on workshops, focusing on self-discovery and vision building rather than traditional academic tutoring.</li>
+            </ul>
+          </details>
         </li>
         <li><strong>Math Instructor</strong> <span class="about-muted">(private tutoring)</span> · <span class="about-when">May 2023&ndash;Dec 2024</span></li>
       </ul>
@@ -243,6 +247,14 @@ for (let y = Math.floor(timelineMin / 12); y <= Math.ceil(timelineMax / 12); y++
   .about-sub { list-style: none; margin: 0.45rem 0 0.2rem; padding: 0; }
   .about-sub > li { position: relative; padding-left: 1.1rem; margin-bottom: 0.35rem; font-size: 0.92rem; line-height: 1.6; color: var(--muted); }
   .about-sub > li::before { content: '–'; position: absolute; left: 0.1rem; }
+
+  .about-toggle { margin-top: 0.4rem; }
+  .about-toggle summary { cursor: pointer; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.78rem; color: var(--muted); list-style: none; }
+  .about-toggle summary::-webkit-details-marker { display: none; }
+  .about-toggle summary::before { content: '▸ '; }
+  .about-toggle[open] summary::before { content: '▾ '; }
+  .about-toggle summary:hover { color: var(--fg); }
+  .about-toggle .about-sub { margin-top: 0.5rem; }
 
   .gantt-scroll { overflow-x: auto; margin: 1.2rem 0 1.8rem; }
   .gantt { position: relative; min-width: 480px; padding-top: 1.3rem; }
