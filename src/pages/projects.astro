@@ -80,7 +80,12 @@ const projectsCode =
   .proj-link-arrow { color: var(--link); font-weight: 700; display: inline-block; transition: transform 0.2s ease; }
   .proj-link:hover .proj-link-arrow { transform: translate(2px, -2px); }
 
-  @media (max-width: 820px) { .proj { grid-template-columns: 1fr; gap: 1.5rem; padding: 1rem 0 3.5rem; } .proj-left { position: static; } .proj-title { font-size: 1.9rem; } }
+  @media (max-width: 820px) {
+    .proj { grid-template-columns: 1fr; gap: 1.5rem; padding: 1rem 0 3.5rem; }
+    .proj-left { position: static; }
+    .proj-title { font-size: 1.9rem; }
+    .code-body { max-height: 260px; overflow-y: auto; min-height: 0; }
+  }
   @media (prefers-reduced-motion: reduce) { .code-cursor { animation: none; } }
 </style>
 
