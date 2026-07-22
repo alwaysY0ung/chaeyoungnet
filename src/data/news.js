@@ -4,6 +4,10 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 export const news = [
   {
+    date: 'Jul 22, 2026',
+    text: 'Our paper, “DRIFT: Drift-Resilient Invariant-Feature Transformer for DGA Detection” (Chaeyoung Lee*, Chaeri Jung*, Seonghoon Jeong), is now published on <a href="https://doi.org/10.1109/DSN69566.2026.00077" target="_blank" rel="noopener noreferrer" style="color: var(--link); font-weight: 600; text-decoration: none;">IEEE Xplore</a>. <span style="color: var(--muted, #888); font-style: italic;">*Equal contribution</span>',
+  },
+  {
     date: 'Jul 15, 2026',
     text: 'Our paper, “Cleansing Lable Contamination in Popularity-based Ranking Lists for Robust DGA Detection” (Chaeri Jung*, Chaeyoung Lee*, Seonghoon Jeong), has been accepted at the IEEE International Conference on Future Machine Learning and Data Science (FMLDS) 2026. <span style="color: var(--muted, #888); font-style: italic;">*Equal contribution</span>'
   },

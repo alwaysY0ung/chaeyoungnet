@@ -39,8 +39,8 @@ export const papers = [
     venue: '56th Annual IEEE/IFIP International Conference on Dependable Systems and Networks (DSN 2026)',
     year: '2026',
     note: '',
-    href: 'https://arxiv.org/abs/2605.10436',
-    cta: 'Visit arXiv',
+    href: 'https://doi.org/10.1109/DSN69566.2026.00077',
+    cta: 'View on IEEE Xplore',
     pages: driftPaperPages, // hover flips through the paper's pages
   },
 ];
