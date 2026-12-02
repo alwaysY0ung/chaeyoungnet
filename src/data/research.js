@@ -13,6 +13,7 @@ const seonghoon = { name: 'Seonghoon Jeong', orcid: 'https://orcid.org/0000-0001
 // --- Image assets (auto-discovered via glob) --------------------------------
 // Drop files into the matching folder and they appear automatically:
 //   papers/drift/*    → DRIFT paper page images (hover flips through them, sorted by filename)
+//   papers/fmlds-cleansing/* → FMLDS 2026 paper page images (same behavior)
 //   datasets/longitudinal-dga/* → IEEE DataPort dataset thumbnail (first file used)
 //   patents/drift/*   → DRIFT patent architecture figure (first file used)
 
@@ -25,6 +26,9 @@ const sortedImgs = (mods) =>
 const driftPaperPages = sortedImgs(
   import.meta.glob('../assets/images/papers/drift/*.{png,jpg,jpeg,webp,avif}', { eager: true })
 );
+const fmldsPaperPages = sortedImgs(
+  import.meta.glob('../assets/images/papers/fmlds-cleansing/*.{png,jpg,jpeg,webp,avif}', { eager: true })
+);
 const longitudinalDatasetThumb = sortedImgs(
   import.meta.glob('../assets/images/datasets/longitudinal-dga/*.{png,jpg,jpeg,webp,avif}', { eager: true })
 )[0];
@@ -33,6 +37,16 @@ const driftPatentFigure = sortedImgs(
 )[0];
 
 export const papers = [
+  {
+    authors: [{ ...chaeri, eq: true }, { ...chaeyoung, eq: true }, seonghoon],
+    title: 'Cleansing Label Contamination in Popularity-based Ranking Lists for Robust DGA Detection',
+    venue: '2026 IEEE International Conference on Future Machine Learning and Data Science (FMLDS 2026)',
+    year: '2026',
+    note: 'to appear',
+    href: '', // TODO: IEEE Xplore DOI link once published
+    cta: 'View on IEEE Xplore',
+    pages: fmldsPaperPages, // empty until images are added
+  },
   {
     authors: [{ ...chaeyoung, eq: true }, { ...chaeri, eq: true }, seonghoon],
     title: 'DRIFT: Drift-Resilient Invariant-Feature Transformer for DGA Detection',
