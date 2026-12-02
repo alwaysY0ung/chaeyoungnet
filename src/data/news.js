@@ -4,6 +4,18 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 export const news = [
   {
+    date: 'Nov 23, 2026',
+    text: 'Presented our paper, “Cleansing Label Contamination in Popularity-based Ranking Lists for Robust DGA Detection,” at IEEE FMLDS 2026 (Kobe, Japan) in Session W1B.',
+  },
+  {
+    date: 'Sep 5, 2026',
+    text: 'Completed my B.S. graduation project with <a href="https://chaeri.net" target="_blank" rel="noopener noreferrer" style="color: var(--link); font-weight: 600; text-decoration: none;">Chaeri Jung</a>: SURF, a real-time DGA detection and DNS security service built on AI models.',
+  },
+  {
+    date: 'Aug 21, 2026',
+    text: 'Graduated early with a B.S. in Artificial Intelligence Engineering from Sookmyung Women’s University, <u>ranked 1st in the College of Engineering</u>, and <u>started my M.S. at SNSec Lab</u>.',
+  },
+  {
     date: 'Jul 15, 2026',
     text: 'Our paper, “Cleansing Label Contamination in Popularity-based Ranking Lists for Robust DGA Detection” (Chaeri Jung*, Chaeyoung Lee*, Seonghoon Jeong), has been accepted at the IEEE International Conference on Future Machine Learning and Data Science (FMLDS) 2026. <span style="color: var(--muted, #888); font-style: italic;">*Equal contribution</span>'
   },
@@ -14,6 +26,10 @@ export const news = [
   {
     date: 'Jul 8, 2026',
     text: 'Attended a special session on reverse engineering for 5 days, covering how computers process binaries — including x32dbg, PE file structure, control flow graphs (CFGs), BinDiff.',
+  },
+  {
+    date: 'Jun 25, 2026',
+    text: 'Attended IEEE/IFIP DSN 2026 in Charlotte, North Carolina — my first conference.',
   },
   {
     date: 'Jun 3, 2026',
