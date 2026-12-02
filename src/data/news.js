@@ -5,7 +5,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 export const news = [
   {
     date: 'Nov 23, 2026',
-    text: 'Presented our paper, “Cleansing Label Contamination in Popularity-based Ranking Lists for Robust DGA Detection,” at IEEE FMLDS 2026 (Kobe, Japan) in Session W1B.',
+    text: 'Presented our paper, “Cleansing Label Contamination in Popularity-based Ranking Lists for Robust DGA Detection,” at IEEE FMLDS 2026 (Kobe, Japan) in <a href="https://fmlds.org/2026/FMLDS2026-schedule.php#:~:text=Online%20Session%20W1B" target="_blank" rel="noopener noreferrer" style="color: var(--link); font-weight: 600; text-decoration: none;">Session W1B</a>.',
   },
   {
     date: 'Sep 5, 2026',
@@ -13,7 +13,7 @@ export const news = [
   },
   {
     date: 'Aug 21, 2026',
-    text: 'Graduated early with a B.S. in Artificial Intelligence Engineering from Sookmyung Women’s University, <u>ranked 1st in the College of Engineering</u>, and <u>started my M.S. at SNSec Lab</u>.',
+    text: 'Graduated early with a B.S. in Artificial Intelligence Engineering from Sookmyung Women’s University, <span style="color: #f0808f;">ranked 1st in the College of Engineering</span>, and <span style="color: #f0808f;">started my M.S. at SNSec Lab</span>.',
   },
   {
     date: 'Jul 15, 2026',
