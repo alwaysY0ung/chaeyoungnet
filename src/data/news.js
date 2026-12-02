@@ -5,7 +5,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 export const news = [
   {
     date: 'Jul 15, 2026',
-    text: 'Our paper, “Cleansing Lable Contamination in Popularity-based Ranking Lists for Robust DGA Detection” (Chaeri Jung*, Chaeyoung Lee*, Seonghoon Jeong), has been accepted at the IEEE International Conference on Future Machine Learning and Data Science (FMLDS) 2026. <span style="color: var(--muted, #888); font-style: italic;">*Equal contribution</span>'
+    text: 'Our paper, “Cleansing Label Contamination in Popularity-based Ranking Lists for Robust DGA Detection” (Chaeri Jung*, Chaeyoung Lee*, Seonghoon Jeong), has been accepted at the IEEE International Conference on Future Machine Learning and Data Science (FMLDS) 2026. <span style="color: var(--muted, #888); font-style: italic;">*Equal contribution</span>'
   },
   {
     date: 'Jul 8, 2026',
