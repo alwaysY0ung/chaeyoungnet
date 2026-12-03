@@ -77,7 +77,7 @@ export const patents = [
     title: '강건한 DGA 생성 도메인 탐지를 위한 모델 사전 학습 기술 및 분류 방법',
     venue: 'Ministry of Intellectual Property (formerly KIPO), Republic of Korea',
     year: '2026',
-    note: 'filed · Appl. No. 10-2026-0092483',
+    note: 'filed, Appl. No. 10-2026-0092483',
     href: '',
     img: driftPatentFigure, // architecture figure
   },

@@ -2,10 +2,10 @@
 // Nikola-style card grid for publications / datasets / patents,
 // but each card carries proper bibliographic content:
 //   thumbnail → title → authors (with ORCID iD icons, * for equal
-//   contribution) → venue, year · note → optional link.
+//   contribution) → venue, year, note → optional link.
 // (Whole-card link avoided so author iD <a>s don't nest inside an <a>.)
 const { items = [] } = Astro.props;
-const hasEq = items.some((it) => (it.authors || []).some((a) => a.eq));
+const isEq = (it) => (it.authors || []).some((a) => a.eq);
 const ORCID_SVG =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg>';
 ---
@@ -16,7 +16,7 @@ const ORCID_SVG =
     const srcOf = (m) => (typeof m === 'string' ? m : (m && m.src) || '');
     const pages = (Array.isArray(it.pages) ? it.pages : []).filter(Boolean);
     const hasImg = pages.length > 0 || !!it.img;
-    const thumbCls = `pub-thumb${hasImg ? ' pub-thumb--doc' : ''}`;
+    const thumbCls = `pub-thumb${hasImg ? ' pub-thumb--doc' : ' pub-thumb--ph'}`;
     // Real images keep their natural aspect ratio (no letterbox); placeholders stay 3/4.
     const lead = pages.length > 0 ? pages[0] : it.img;
     const ar = lead && lead.width && lead.height ? ` aspect-ratio:${lead.width}/${lead.height};` : '';
@@ -30,7 +30,17 @@ const ORCID_SVG =
       </div>
     ) : it.img ? (
       <img src={srcOf(it.img)} alt={it.title} loading="lazy" />
-    ) : null;
+    ) : (
+      // No image yet (e.g. accepted, not published): a stylized paper sheet.
+      <div class="pub-ph">
+        <div class="pub-ph-sheet">
+          <span class="pub-ph-venue">{(it.venue.match(/\(([^)]+)\)\s*$/) || [])[1] || it.year}</span>
+          <span class="pub-ph-title">{it.title}</span>
+          <span class="pub-ph-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          {it.note && <span class="pub-ph-badge">{it.note}</span>}
+        </div>
+      </div>
+    );
     return (
       <article class="pub-card reveal">
         {it.href ? (
@@ -56,7 +66,8 @@ const ORCID_SVG =
             </>
           ))}
         </p>
-        <p class="pub-meta"><span class="pub-venue">{it.venue}</span>{it.year ? `, ${it.year}` : ''}{it.note ? ` · ${it.note}` : ''}</p>
+        <p class="pub-meta"><span class="pub-venue">{it.venue}</span>{it.year ? `, ${it.year}` : ''}{it.note ? `, ${it.note}` : ''}</p>
+        {isEq(it) && <p class="pub-eq" data-en="* Equal contribution" data-ko="* 공동 기여">* Equal contribution</p>}
         {it.href && (
           <a class="pub-link" href={it.href} {...(ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
             {it.cta || (ext ? 'Visit' : 'Details')}
@@ -67,10 +78,9 @@ const ORCID_SVG =
     );
   })}
 </div>
-{hasEq && <p class="bib-foot" data-en="* Equal contribution" data-ko="* 공동 기여">* Equal contribution</p>}
 
 <style>
-  /* cols-1 · lg(1024):2 · xl(1280):3 — gap-16 mobile, sm(640):gap-8 */
+  /* cols-1, lg(1024):2, xl(1280):3 — gap-16 mobile, sm(640):gap-8 */
   .pub-grid { display: grid; grid-template-columns: 1fr; gap: 4rem; max-width: 980px; }
   @media (min-width: 640px) { .pub-grid { gap: 2rem; } }
   @media (min-width: 1024px) { .pub-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -94,6 +104,29 @@ const ORCID_SVG =
   /* Real document/figure images: show the whole page on a neutral backdrop. */
   .pub-thumb--doc { background: var(--surface); }
   .pub-thumb--doc > img { object-fit: contain; }
+
+  /* Placeholder for papers without images: a paper sheet on a soft backdrop. */
+  /* Same letter-page proportions and white page look as the real paper thumbnails. */
+  .pub-thumb--ph { aspect-ratio: 8.5 / 11; background: #fff; }
+  html.dark .pub-thumb--ph { background: #2c2c30; }
+  .pub-ph { width: 100%; height: 100%; }
+  .pub-ph-sheet {
+    width: 100%; height: 100%; display: flex; flex-direction: column; gap: 0.8rem;
+    padding: 2rem 1.7rem; color: #1a1a1a; text-align: left; overflow: hidden;
+  }
+  html.dark .pub-ph-sheet { color: #ececec; }
+  .pub-ph-venue { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #f0808f; }
+  .pub-ph-title { font-size: 1rem; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
+  .pub-ph-lines { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.4rem; flex: 1; }
+  .pub-ph-lines i { display: block; height: 0.38rem; border-radius: 2px; background: rgba(0, 0, 0, 0.07); }
+  .pub-ph-lines i:nth-child(3n) { width: 72%; }
+  .pub-ph-lines i:nth-child(4) { margin-top: 0.5rem; }
+  html.dark .pub-ph-lines i { background: rgba(255, 255, 255, 0.09); }
+  .pub-ph-badge {
+    align-self: flex-start; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.02em;
+    color: #f0808f; border: 1px solid rgba(240, 128, 143, 0.55); background: rgba(240, 128, 143, 0.08);
+    padding: 0.18rem 0.6rem; border-radius: 999px; text-transform: capitalize;
+  }
 
   /* Stacked pages — hover flips through them one at a time. */
   .pub-pages { position: relative; width: 100%; height: 100%; }
@@ -122,7 +155,7 @@ const ORCID_SVG =
   .pub-link:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
   .pub-arrow { color: var(--link); font-weight: 700; margin-left: 0.18rem; display: inline-block; transition: transform 0.2s ease; }
   .pub-link:hover .pub-arrow { transform: translate(2px, -2px); }
-  .bib-foot { margin-top: 1.4rem; font-size: 0.82rem; color: var(--muted); }
+  .pub-eq { margin-top: 0.2rem; font-size: 0.8rem; color: var(--muted); font-style: italic; }
 </style>
 
 <script>
