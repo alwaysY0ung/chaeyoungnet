@@ -1,7 +1,6 @@
 // Single source of truth for News — shared by the home preview and /news.
 // Newest first. `href` is optional: only items with a related write-up get a
 // "read on blog" link.
-import SiteLayout from '../layouts/SiteLayout.astro';
 export const news = [
   {
     date: 'Nov 23, 2026',
