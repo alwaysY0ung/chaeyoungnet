@@ -4,7 +4,6 @@
 //   1. Theme toggle reveals the new theme as a circle growing from the button.
 //   2. Page-to-page navigation cross-fades (native cross-document View
 //      Transitions; no client router, so existing inline scripts keep working).
-//   3. Bottom dock icons magnify near the cursor, macOS-style.
 //   7. A soft pink glow follows the cursor over links, buttons and cards.
 // Every effect is skipped under prefers-reduced-motion, and the browser
 // features degrade to the old instant behavior where unsupported.
@@ -43,18 +42,6 @@
   .cursor-glow.on { opacity: 1; }
   html.dark .cursor-glow { background: radial-gradient(circle, rgba(240, 128, 143, 0.14) 0%, rgba(240, 128, 143, 0.05) 40%, rgba(240, 128, 143, 0) 70%); }
 
-  /* 3. Dock magnification: JS sets --s per icon. The bar keeps its height;
-     only the glyph grows inside its slot, and the slot widens just enough
-     to fit it, so nothing spills out of the bar or stretches it vertically. */
-  .dock .dock-item.mag.mag {
-    width: calc(34px + (var(--s) - 1) * 18px);
-    transform: none;
-    transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s ease;
-  }
-  .dock .dock-item.mag.mag svg {
-    width: calc(16px * var(--s)); height: calc(16px * var(--s));
-    transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
 </style>
 
 <script>
@@ -89,46 +76,6 @@
     });
     t.finished.finally(() => root.classList.remove('theme-vt'));
   }, true);
-
-  // ---- 3. Dock magnification ----------------------------------------------
-  if (finePointer && !reduce) {
-    document.querySelectorAll<HTMLElement>('.dock').forEach((dock) => {
-      const items = Array.from(dock.querySelectorAll<HTMLElement>('.dock-item'));
-      const RANGE = 100, MAX = 1.45;
-      // Measure each icon's resting offset from the dock's center once. The dock
-      // is centered and grows symmetrically, so its center never moves and these
-      // offsets stay valid while icons are enlarged (no measure-while-growing jitter).
-      let offsets: number[] = [];
-      const measure = () => {
-        const d = dock.getBoundingClientRect();
-        const c = d.left + d.width / 2;
-        offsets = items.map((it) => { const r = it.getBoundingClientRect(); return r.left + r.width / 2 - c; });
-      };
-      let raf = 0, active = false, settle = 0;
-      dock.addEventListener('pointerenter', () => { clearTimeout(settle); if (!active) measure(); active = true; });
-      dock.addEventListener('pointermove', (e) => {
-        if (!active) { measure(); active = true; } // cursor was already over the dock on load
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => {
-          const d = dock.getBoundingClientRect();
-          const x = e.clientX - (d.left + d.width / 2);
-          items.forEach((it, i) => {
-            const dist = Math.abs(x - offsets[i]);
-            const s = dist > RANGE ? 1 : 1 + (MAX - 1) * Math.cos((dist / RANGE) * (Math.PI / 2)) ** 2;
-            it.style.setProperty('--s', s.toFixed(3));
-            it.classList.add('mag');
-          });
-        });
-      });
-      dock.addEventListener('pointerleave', () => {
-        cancelAnimationFrame(raf);
-        items.forEach((it) => it.style.setProperty('--s', '1'));
-        // Re-measure only after the shrink transition has finished.
-        settle = window.setTimeout(() => { active = false; }, 260);
-      });
-      window.addEventListener('resize', () => { if (!active) measure(); });
-    });
-  }
 
   // ---- 7. Cursor glow -----------------------------------------------------
   const glow = document.querySelector<HTMLElement>('.cursor-glow');
