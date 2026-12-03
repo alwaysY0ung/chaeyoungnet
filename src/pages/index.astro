@@ -679,6 +679,41 @@ const latestPosts = [];
         .cursor { animation: none; }
       }
 
+      /* visitor input in the background terminal (easter egg) */
+      :global(.term-line.user) { color: rgba(var(--fg-rgb), 0.62); }
+      :global(.term-line.user .term-prompt) { color: #f0808f; }
+      /* while a visitor is using the guest shell, the terminal comes forward */
+      .hero-content, .hero-image { transition: opacity 0.35s ease, filter 0.35s ease; }
+      :global(html.shell-live) .hero-content, :global(html.shell-live) .hero-image { opacity: 0.08; filter: blur(1px); pointer-events: none; }
+      .terminal-stream { transition: color 0.35s ease; }
+      :global(html.shell-live) .terminal-stream { color: rgba(var(--fg-rgb), 0.45); }
+      :global(html.shell-live .term-line.user) { color: rgba(var(--fg-rgb), 0.9); }
+      :global(.term-line.user-motd) { color: rgba(var(--fg-rgb), 0.55); }
+      /* tmux: the guest shell full-screen, prompt pinned to the bottom */
+      .tmux {
+        position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column;
+        background: #0d0d0f; color: #d4d4d8;
+        font: 14px/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        animation: tmux-in 0.22s ease-out;
+      }
+      .tmux[hidden] { display: none; }
+      @keyframes tmux-in { from { opacity: 0; transform: scale(0.985); } }
+      .tmux-pane { flex: 1; overflow-y: auto; display: flex; flex-direction: column; padding: 1rem 1.3rem 0.6rem; cursor: text; }
+      .tmux-pane::before { content: ''; flex: 1; } /* push lines to the bottom */
+      :global(.tmux-line) { white-space: pre-wrap; word-break: break-all; min-height: 1.6em; }
+      :global(.tmux-prompt) { color: #f0808f; }
+      :global(.tmux-err) { color: #ff6b63; }
+      :global(.tmux-flag) { color: #f0808f; font-weight: 700; }
+      :global(.tmux-motd) { color: #6b6b72; }
+      :global(.tmux-cursor) { display: inline-block; width: 0.6ch; background: #d4d4d8; animation: term-blink 1.05s steps(1) infinite; }
+      .tmux-bar { display: flex; justify-content: space-between; padding: 0.1rem 0.6rem; background: #28c840; color: #0d0d0f; font-size: 13px; }
+      .tmux-in { position: absolute; left: -9999px; opacity: 0; }
+      :global(html.tmux-open) { overflow: hidden; }
+      @media (prefers-reduced-motion: reduce) { .tmux { animation: none; } }
+
+      :global(.term-line.user-err) { color: rgba(255, 95, 87, 0.75); }
+      :global(.term-line.user-flag) { color: #f0808f; font-weight: 700; }
+
       @media (max-width: 760px) {
         .hero { grid-template-columns: 1fr; gap: 2.5rem; min-height: 0; padding-top: 1rem; }
         .hero-content { padding-right: 0; }
@@ -921,8 +956,14 @@ const latestPosts = [];
     <div class="intro" id="intro" aria-hidden="true">
       <div id="introVara" class="intro-vara"></div>
     </div>
+    <!-- TODO(chaeyoung): disable the guest shell before deploy -->
     <div class="terminal-bg" aria-hidden="true">
       <div class="terminal-stream" id="termStream"></div>
+    </div>
+    <div class="tmux" id="tmux" hidden>
+      <div class="tmux-pane" id="tmuxPane" aria-live="polite"></div>
+      <div class="tmux-bar"><span class="tmux-bar-l">[lab] 0:bash*</span><span class="tmux-bar-r">"guest@SNSec-Lab" <span id="tmuxClock"></span></span></div>
+      <input class="tmux-in" id="tmuxIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="terminal input" />
     </div>
     <div class="container">
       <header>
@@ -1148,6 +1189,7 @@ const latestPosts = [];
     </script>
     <script is:inline src="https://cdn.jsdelivr.net/npm/vara@1.4.1/src/vara.min.js"></script>
     <script>
+      import { createShell } from '../scripts/guest-shell.js';
       const stream = document.getElementById('termStream');
       if (stream) {
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1156,6 +1198,8 @@ const latestPosts = [];
         const seq = [
           ['c', 'whoami'],
           ['o', 'chaeyoung — security & ML · SNSec-Lab'],
+          ['c', 'ls'],
+          ['o', 'login  login.c  notes.txt  train.py'],
           ['c', 'python train.py --model transformer --epochs 50'],
           ['o', '[init] device=cuda:0  seed=42'],
           ['o', '[data] 128k samples  train/val = 0.9/0.1'],
@@ -1179,13 +1223,13 @@ const latestPosts = [];
         const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         const trim = () => { while (stream.children.length > MAX) stream.removeChild(stream.firstChild); };
 
-        function addLine(isCmd) {
+        function addLine(isCmd, prompt = PROMPT) {
           const el = document.createElement('div');
           el.className = 'term-line';
           if (isCmd) {
             const p = document.createElement('span');
             p.className = 'term-prompt';
-            p.textContent = PROMPT;
+            p.textContent = prompt;
             el.appendChild(p);
           }
           const span = document.createElement('span');
@@ -1205,6 +1249,7 @@ const latestPosts = [];
           }
         }
 
+        let paused = false;
         let started = false;
         function startTerminal() {
           if (started) return;
@@ -1218,6 +1263,7 @@ const latestPosts = [];
           (async () => {
             for (;;) {
               for (const [k, t] of seq) {
+                while (paused) await sleep(250);
                 await typeLine(t, k === 'c');
                 await sleep(k === 'c' ? 480 : 110);
                 if (t === 'clear') { await sleep(260); stream.innerHTML = ''; }
@@ -1226,6 +1272,164 @@ const latestPosts = [];
             }
           })();
         }
+
+        // ---- easter egg: a guest shell. The background terminal quietly accepts
+        // keyboard input (when nothing else has focus) and runs it through a
+        // tiny fake shell (src/scripts/guest-shell.js). `tmux` opens the same
+        // session full-screen, with the prompt at the bottom like a real terminal.
+        const termBg = document.querySelector('.terminal-bg');
+        const tmux = document.getElementById('tmux');
+        const pane = document.getElementById('tmuxPane');
+        const tmuxIn = document.getElementById('tmuxIn');
+        let buf = '', userSpan = null, resumeT = 0, live = false, full = false;
+        const termVisible = () => termBg && getComputedStyle(termBg).display !== 'none' && parseFloat(termBg.style.opacity || '1') > 0.4;
+
+        // Where output goes: the small background stream, or the tmux pane.
+        const paneLine = (text, cls) => {
+          const d = document.createElement('div');
+          d.className = 'tmux-line' + (cls ? ` tmux-${cls}` : '');
+          d.textContent = text;
+          pane.insertBefore(d, pane.lastElementChild); // keep the live prompt line last
+          return d;
+        };
+        const streamLine = (text, cls) => {
+          const sp = addLine(false);
+          sp.parentNode.classList.add('user', `user-${cls}`);
+          sp.textContent = text;
+        };
+        const shell = createShell({
+          print: (t, kind) => (full ? paneLine(t, kind) : streamLine(t, kind)),
+          clear: () => { if (full) { while (pane.childElementCount > 1) pane.firstElementChild.remove(); } else stream.innerHTML = ''; },
+          onExit: () => (full ? closeTmux() : leaveLive()),
+        });
+
+        // ---- small (background) mode
+        const motd = [
+          'Welcome to SNSec-Lab (GNU/Linux 6.8.0-49-generic x86_64)',
+          'You are logged in as guest.',
+          'This window is cramped: run `tmux` for a full-screen session.',
+          'Press Esc to log out.',
+          '',
+        ];
+        const enterLive = () => {
+          if (live) return;
+          live = true;
+          paused = true;
+          document.documentElement.classList.add('shell-live');
+          stream.innerHTML = '';
+          motd.forEach((t) => streamLine(t, 'motd'));
+        };
+        const leaveLive = () => {
+          if (full) closeTmux(true);
+          if (!live) return;
+          live = false;
+          cursor.remove();
+          streamLine('logout', 'out');
+          buf = ''; userSpan = null;
+          document.documentElement.classList.remove('shell-live');
+          clearTimeout(resumeT);
+          resumeT = setTimeout(() => { paused = false; }, 1500);
+        };
+        const newPromptLine = () => {
+          userSpan = addLine(true, shell.prompt());
+          userSpan.parentNode.classList.add('user');
+          userSpan.parentNode.appendChild(cursor);
+        };
+        // Idle for a while at an empty prompt: log the guest out quietly.
+        const scheduleResume = () => {
+          clearTimeout(resumeT);
+          resumeT = setTimeout(() => { if (!full && !buf && shell.prompt().startsWith('guest')) leaveLive(); }, 45000);
+        };
+
+        // ---- full-screen (tmux) mode
+        let pPrompt, pTyped, pCursor;
+        const renderPrompt = () => {
+          pPrompt.textContent = shell.prompt();
+          pTyped.textContent = tmuxIn.value;
+          pane.scrollTop = pane.scrollHeight;
+        };
+        const tick = () => {
+          const d = new Date();
+          const clock = document.getElementById('tmuxClock');
+          if (clock) clock.textContent = `${d.toTimeString().slice(0, 5)} ${d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' })}`;
+        };
+        let clockT = 0;
+        const openTmux = () => {
+          full = true;
+          cursor.remove(); userSpan = null; buf = '';
+          pane.innerHTML = '';
+          const liveLine = document.createElement('div');
+          liveLine.className = 'tmux-line tmux-live';
+          pPrompt = document.createElement('span'); pPrompt.className = 'tmux-prompt';
+          pTyped = document.createElement('span');
+          pCursor = document.createElement('span'); pCursor.className = 'tmux-cursor'; pCursor.textContent = ' ';
+          liveLine.append(pPrompt, pTyped, pCursor);
+          pane.appendChild(liveLine);
+          paneLine('have a look around: try `ls`. `exit` closes tmux, Esc logs out.', 'motd');
+          tmux.hidden = false;
+          document.documentElement.classList.add('tmux-open');
+          tick(); clockT = setInterval(tick, 10000);
+          renderPrompt();
+          tmuxIn.value = '';
+          tmuxIn.focus();
+        };
+        function closeTmux(silent) {
+          if (!full) return;
+          full = false;
+          tmux.hidden = true;
+          document.documentElement.classList.remove('tmux-open');
+          clearInterval(clockT);
+          tmuxIn.blur();
+          if (!silent) { streamLine('[exited]', 'out'); newPromptLine(); scheduleResume(); }
+        }
+        tmuxIn.addEventListener('input', renderPrompt);
+        tmuxIn.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { e.preventDefault(); leaveLive(); return; }
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          const text = tmuxIn.value;
+          tmuxIn.value = '';
+          const echo = paneLine('', 'echo');
+          const ep = document.createElement('span'); ep.className = 'tmux-prompt'; ep.textContent = shell.prompt();
+          echo.append(ep, document.createTextNode(text));
+          if (text.trim() === 'tmux') paneLine('sessions should be nested with care, unset $TMUX to force', 'err');
+          else shell.handle(text);
+          if (full) renderPrompt();
+        });
+        pane.addEventListener('click', () => tmuxIn.focus());
+
+        // ---- keyboard → small mode
+        // Scrolling the terminal out of view logs the guest out.
+        window.addEventListener('scroll', () => { if (live && !full && !termVisible()) leaveLive(); }, { passive: true });
+        document.addEventListener('keydown', (e) => {
+          if (full) return; // the tmux input handles its own keys
+          if (e.key === 'Escape' && live) { e.preventDefault(); leaveLive(); return; }
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
+          if (document.getElementById('cmdk')?.classList.contains('open') || !termVisible()) return;
+          if (e.key === 'Enter') {
+            if (!userSpan) return;
+            e.preventDefault();
+            const line = buf;
+            buf = ''; userSpan = null;
+            if (line.trim() === 'tmux' || line.trim() === 'tmux new' || line.trim() === 'tmux a') { openTmux(); return; }
+            shell.handle(line);
+            if (live && !full) newPromptLine(); // not after exit
+            scheduleResume();
+            return;
+          }
+          if (e.key === 'Backspace') {
+            if (!userSpan) return;
+            e.preventDefault();
+            buf = buf.slice(0, -1); userSpan.textContent = buf;
+            return;
+          }
+          if (e.key.length !== 1 || (e.key === ' ' && !userSpan)) return; // a lone space still scrolls the page
+          e.preventDefault();
+          if (!userSpan) { enterLive(); newPromptLine(); }
+          buf += e.key; userSpan.textContent = buf;
+          scheduleResume();
+        });
 
         // start typing only after the intro handwriting finishes
         const intro = document.getElementById('intro');

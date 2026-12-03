@@ -77,6 +77,9 @@
     t.finished.finally(() => root.classList.remove('theme-vt'));
   }, true);
 
+  // ---- Easter egg breadcrumb for people who open devtools -----------------
+  console.log('%c👀 hi there.%c robots.txt is a fine place to start.', 'color:#f0808f;font-weight:700', 'color:inherit');
+
   // ---- 7. Cursor glow -----------------------------------------------------
   const glow = document.querySelector<HTMLElement>('.cursor-glow');
   if (glow && finePointer && !reduce) {

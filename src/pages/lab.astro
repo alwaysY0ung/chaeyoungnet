@@ -1,0 +1,87 @@
+---
+// Easter egg: a bare guest shell, reachable through robots.txt. Same fake
+// shell as the home page's background terminal (src/scripts/guest-shell.js).
+// No site chrome on purpose: it should feel like you wandered somewhere you
+// were not supposed to be.
+---
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>guest@SNSec-Lab</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0d0d0f; }
+      body { color: #c9c9c9; font: 14px/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+      #term { box-sizing: border-box; height: 100%; overflow-y: auto; padding: 1.2rem 1.4rem 3rem; white-space: pre-wrap; word-break: break-all; cursor: text; }
+      .p { color: #f0808f; }
+      .err { color: #ff6b63; }
+      .flag { color: #f0808f; font-weight: 700; }
+      .dim { color: #6b6b72; }
+      .cur { display: inline-block; width: 0.6ch; background: #c9c9c9; animation: b 1.05s steps(1) infinite; }
+      @keyframes b { 50% { opacity: 0; } }
+      #in { position: absolute; left: -9999px; opacity: 0; }
+      @media (prefers-reduced-motion: reduce) { .cur { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="term" aria-live="polite"></div>
+    <input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="terminal input" />
+    <script>
+      import { createShell } from '../scripts/guest-shell.js';
+
+      const term = document.getElementById('term')!;
+      const input = document.getElementById('in') as HTMLInputElement;
+      const line = (text: string, cls = '') => {
+        const d = document.createElement('div');
+        if (cls) d.className = cls;
+        d.textContent = text;
+        term.appendChild(d);
+        return d;
+      };
+      const shell = createShell({
+        print: (t, kind) => line(t, kind === 'out' ? '' : kind),
+        clear: () => { term.innerHTML = ''; },
+      });
+
+      const now = new Date();
+      line(`Last login: ${now.toDateString()} ${now.toTimeString().slice(0, 8)} from 10.0.3.17`, 'dim');
+      line('');
+
+      // The live input line: prompt + typed text + cursor. A hidden <input>
+      // keeps mobile keyboards and IME working.
+      let live: HTMLDivElement, typed: HTMLSpanElement;
+      const cursor = document.createElement('span');
+      cursor.className = 'cur';
+      cursor.textContent = ' ';
+      const newLive = () => {
+        live = document.createElement('div');
+        const p = document.createElement('span');
+        p.className = 'p';
+        p.textContent = shell.prompt();
+        typed = document.createElement('span');
+        live.append(p, typed, cursor);
+        term.appendChild(live);
+        term.scrollTop = term.scrollHeight;
+      };
+      newLive();
+
+      input.addEventListener('input', () => { typed.textContent = input.value; });
+      input.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const text = input.value;
+        input.value = '';
+        cursor.remove();
+        shell.handle(text);
+        newLive();
+      });
+      const focus = () => input.focus();
+      term.addEventListener('click', focus);
+      document.addEventListener('keydown', (e) => { if (document.activeElement !== input && !e.metaKey && !e.ctrlKey) focus(); });
+      focus();
+    </script>
+  </body>
+</html>
