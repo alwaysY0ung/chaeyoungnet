@@ -1,0 +1,153 @@
+---
+// Site-wide interaction layer, included once by SiteLayout and by the
+// standalone home page (index.astro):
+//   1. Theme toggle reveals the new theme as a circle growing from the button.
+//   2. Page-to-page navigation cross-fades (native cross-document View
+//      Transitions; no client router, so existing inline scripts keep working).
+//   3. Bottom dock icons magnify near the cursor, macOS-style.
+//   7. A soft pink glow follows the cursor over links, buttons and cards.
+// Every effect is skipped under prefers-reduced-motion, and the browser
+// features degrade to the old instant behavior where unsupported.
+---
+<div class="cursor-glow" aria-hidden="true"></div>
+
+<style is:global>
+  /* 2. Cross-document page transitions (Chrome/Edge 126+, Safari 18.2+). */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+  /* Chrome stays put across pages instead of fading with the content. */
+  html:not(.theme-vt) .nav-container { view-transition-name: site-nav; }
+  html:not(.theme-vt) .top-right { view-transition-name: site-top-right; }
+  html:not(.theme-vt) .dock-wrap { view-transition-name: site-dock; }
+  /* The same paper morphs between the home list and the /papers card. */
+  html:not(.theme-vt) [data-vt] { view-transition-name: var(--vt); }
+  ::view-transition-group(*) { animation-duration: 0.38s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+  /* 1. Theme switch: the JS clips the new snapshot into a growing circle. */
+  html.theme-vt::view-transition-old(root),
+  html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  html.theme-vt::view-transition-new(root) { z-index: 9999; }
+  html.theme-vt *, html.theme-vt *::before, html.theme-vt *::after { transition: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+  }
+
+  /* 7. Cursor glow */
+  .cursor-glow {
+    position: fixed; left: 0; top: 0; width: 280px; height: 280px; margin: -140px 0 0 -140px;
+    border-radius: 50%; pointer-events: none; z-index: 40; opacity: 0;
+    background: radial-gradient(circle, rgba(240, 128, 143, 0.16) 0%, rgba(240, 128, 143, 0.06) 40%, rgba(240, 128, 143, 0) 70%);
+    transition: opacity 0.3s ease; will-change: transform, opacity;
+  }
+  .cursor-glow.on { opacity: 1; }
+  html.dark .cursor-glow { background: radial-gradient(circle, rgba(240, 128, 143, 0.14) 0%, rgba(240, 128, 143, 0.05) 40%, rgba(240, 128, 143, 0) 70%); }
+
+  /* 3. Dock magnification: JS sets --s per icon. The bar keeps its height;
+     only the glyph grows inside its slot, and the slot widens just enough
+     to fit it, so nothing spills out of the bar or stretches it vertically. */
+  .dock .dock-item.mag.mag {
+    width: calc(34px + (var(--s) - 1) * 18px);
+    transform: none;
+    transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s ease;
+  }
+  .dock .dock-item.mag.mag svg {
+    width: calc(16px * var(--s)); height: calc(16px * var(--s));
+    transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+</style>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const root = document.documentElement;
+
+  // ---- 1. Circular theme reveal -------------------------------------------
+  // Capture-phase listener runs before the pages' own toggle handlers and
+  // replaces them, so the theme flips exactly once.
+  function applyTheme() {
+    const dark = root.classList.toggle('dark');
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+  }
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element)?.closest?.('.theme-toggle');
+    if (!btn) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => any };
+    if (reduce || !doc.startViewTransition) { applyTheme(); return; }
+    const r = btn.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add('theme-vt');
+    const t = doc.startViewTransition(applyTheme);
+    t.ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+        { duration: 560, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    });
+    t.finished.finally(() => root.classList.remove('theme-vt'));
+  }, true);
+
+  // ---- 3. Dock magnification ----------------------------------------------
+  if (finePointer && !reduce) {
+    document.querySelectorAll<HTMLElement>('.dock').forEach((dock) => {
+      const items = Array.from(dock.querySelectorAll<HTMLElement>('.dock-item'));
+      const RANGE = 100, MAX = 1.45;
+      // Measure each icon's resting offset from the dock's center once. The dock
+      // is centered and grows symmetrically, so its center never moves and these
+      // offsets stay valid while icons are enlarged (no measure-while-growing jitter).
+      let offsets: number[] = [];
+      const measure = () => {
+        const d = dock.getBoundingClientRect();
+        const c = d.left + d.width / 2;
+        offsets = items.map((it) => { const r = it.getBoundingClientRect(); return r.left + r.width / 2 - c; });
+      };
+      let raf = 0, active = false, settle = 0;
+      dock.addEventListener('pointerenter', () => { clearTimeout(settle); if (!active) measure(); active = true; });
+      dock.addEventListener('pointermove', (e) => {
+        if (!active) { measure(); active = true; } // cursor was already over the dock on load
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          const d = dock.getBoundingClientRect();
+          const x = e.clientX - (d.left + d.width / 2);
+          items.forEach((it, i) => {
+            const dist = Math.abs(x - offsets[i]);
+            const s = dist > RANGE ? 1 : 1 + (MAX - 1) * Math.cos((dist / RANGE) * (Math.PI / 2)) ** 2;
+            it.style.setProperty('--s', s.toFixed(3));
+            it.classList.add('mag');
+          });
+        });
+      });
+      dock.addEventListener('pointerleave', () => {
+        cancelAnimationFrame(raf);
+        items.forEach((it) => it.style.setProperty('--s', '1'));
+        // Re-measure only after the shrink transition has finished.
+        settle = window.setTimeout(() => { active = false; }, 260);
+      });
+      window.addEventListener('resize', () => { if (!active) measure(); });
+    });
+  }
+
+  // ---- 7. Cursor glow -----------------------------------------------------
+  const glow = document.querySelector<HTMLElement>('.cursor-glow');
+  if (glow && finePointer && !reduce) {
+    const HOT = 'a, button, .pub-card, .news-item, .bib, .feed-item, .news-chip';
+    let tx = -500, ty = -500, cx = tx, cy = ty, running = false;
+    const tick = () => {
+      cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18;
+      glow.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.5) requestAnimationFrame(tick); else running = false;
+    };
+    document.addEventListener('pointermove', (e) => {
+      tx = e.clientX; ty = e.clientY;
+      if (cx < -400) { cx = tx; cy = ty; }
+      glow.classList.toggle('on', !!(e.target as Element)?.closest?.(HOT));
+      if (!running) { running = true; requestAnimationFrame(tick); }
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => glow.classList.remove('on'));
+  } else if (glow) {
+    glow.remove();
+  }
+</script>

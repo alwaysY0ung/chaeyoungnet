@@ -1,6 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { projects, projectSlug } from '../data/projects.js';
+import ProjectsShell from '../components/ProjectsShell.astro';
+import { projects, projectSlug, yearRoles } from '../data/projects.js';
 
 const projectsCode =
   'const projects: Project[] = [\n' +
@@ -15,112 +16,38 @@ const projectsCode =
     )
     .join('\n') +
   '\n];';
+
+// Real period when `start`/`end` ('YYYY-MM') are given; otherwise the project
+// spans its quarter (or the whole year if no quarter).
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ym = (s) => { const [y, m] = s.split('-').map(Number); return y * 12 + (m - 1); };
+const fmt = (m) => `${MON[m % 12]} ${Math.floor(m / 12)}`;
+const timeline = projects.map((p) => {
+  const id = projectSlug(p.title);
+  if (p.start) {
+    const start = ym(p.start), end = ym(p.end || p.start);
+    return { id, label: p.title, period: start === end ? fmt(start) : `${fmt(start)}–${fmt(end)}`, start, end };
+  }
+  const y = Number(p.year), q = p.q ? Number(p.q.slice(1)) : 0;
+  const start = y * 12 + (q ? (q - 1) * 3 : 0);
+  return { id, label: p.title, period: p.q ? `${p.q} ${p.year}` : p.year, start, end: start + (q ? 2 : 11) };
+});
 ---
 <SiteLayout title="Projects · Chaeyoung Lee" active="projects">
-  <section class="proj">
-    <div class="proj-left">
-      <div class="proj-left-inner">
-        <p class="proj-eyebrow reveal" data-en="projects" data-ko="프로젝트">projects</p>
-        <h2 class="proj-title reveal" data-en="Selected work" data-ko="주요 작업">Selected work</h2>
-        <div class="code-card reveal" aria-hidden="true">
-          <div class="code-head">
-            <span class="code-dot code-dot--r"></span>
-            <span class="code-dot code-dot--y"></span>
-            <span class="code-dot code-dot--g"></span>
-            <span class="code-file">projects.ts</span>
-          </div>
-          <pre class="code-body"><code id="projCode" data-code={projectsCode}></code><span class="code-cursor"></span></pre>
-        </div>
-      </div>
-    </div>
-    <div class="proj-list">
-      {projects.map((p) => (
-        <article class="proj-card reveal" id={projectSlug(p.title)}>
-          <div class="proj-card-top"><span class="proj-year">{p.q ? `${p.q} ` : ''}{p.year}</span>{p.tags.map((t) => <span class="proj-tag">{t}</span>)}{p.award && <span class="proj-award">{p.award}</span>}</div>
-          <h3>{p.title}</h3>
-          <p>{p.desc}</p>
-          {p.href && (
-            <a class="proj-link" href={p.href} target="_blank" rel="noopener noreferrer">GitHub <span class="proj-link-arrow">↗</span></a>
-          )}
-        </article>
-      ))}
-    </div>
-  </section>
+  <ProjectsShell eyebrowEn="projects" eyebrowKo="프로젝트" titleEn="Personal projects" titleKo="개인 프로젝트" file="projects.ts" code={projectsCode} timeline={timeline} roles={yearRoles} keepNewestRow={false}>
+    <p class="proj-switch reveal" slot="left-after">
+      <span data-en="Funded lab research lives on" data-ko="연구실 과제는 여기에 있습니다.">Funded lab research lives on</span>
+      <a href="/projects/research" data-en="Research projects →" data-ko="연구 과제 →">Research projects →</a>
+    </p>
+    {projects.map((p) => (
+      <article class="proj-card reveal" id={projectSlug(p.title)}>
+        <div class="proj-card-top"><span class="proj-year">{p.q ? `${p.q} ` : ''}{p.year}</span>{p.tags.map((t) => <span class="proj-tag">{t}</span>)}{p.award && <span class="proj-award">{p.award}</span>}</div>
+        <h3>{p.title}</h3>
+        <p>{p.desc}</p>
+        {p.href && (
+          <a class="proj-link" href={p.href} target="_blank" rel="noopener noreferrer">GitHub <span class="proj-link-arrow">↗</span></a>
+        )}
+      </article>
+    ))}
+  </ProjectsShell>
 </SiteLayout>
-
-<style>
-  .proj { display: grid; grid-template-columns: 44% 1fr; gap: 3.2rem; max-width: 1120px; margin: 0 auto; padding: 2rem 0 6rem; align-items: start; }
-  .proj-left { position: sticky; top: 6rem; align-self: start; }
-  .proj-eyebrow { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.78rem; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.4rem; }
-  .proj-title { font-size: 2.4rem; font-weight: 700; letter-spacing: -0.03em; margin: 0.2rem 0 1.4rem; }
-  .proj-list { display: flex; flex-direction: column; gap: 1.4rem; }
-
-  .code-card { border: 1px solid rgba(var(--fg-rgb), 0.1); border-radius: 14px; background: var(--surface); overflow: hidden; box-shadow: 0 14px 40px rgba(var(--fg-rgb), 0.08); }
-  .code-head { display: flex; align-items: center; gap: 0.45rem; padding: 0.7rem 0.95rem; border-bottom: 1px solid rgba(var(--fg-rgb), 0.08); background: rgba(var(--fg-rgb), 0.03); }
-  .code-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-  .code-dot--r { background: #ff5f57; } .code-dot--y { background: #febc2e; } .code-dot--g { background: #28c840; }
-  .code-file { margin-left: 0.5rem; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.74rem; color: var(--muted); }
-  .code-body { margin: 0; padding: 1.1rem 1.2rem; font-family: ui-monospace, 'SF Mono', Menlo, 'Consolas', monospace; font-size: 0.82rem; line-height: 1.7; color: rgba(var(--fg-rgb), 0.78); white-space: pre-wrap; word-break: break-word; min-height: 16.5em; }
-  .code-cursor { display: inline-block; width: 0.55ch; height: 1.05em; vertical-align: text-bottom; background: rgba(var(--fg-rgb), 0.55); animation: code-blink 1.05s steps(1) infinite; }
-  @keyframes code-blink { 50% { opacity: 0; } }
-  :global(.code-kw) { color: #c678dd; } :global(.code-str) { color: #98c379; } :global(.code-num) { color: #d19a66; } :global(.code-punc) { color: rgba(var(--fg-rgb), 0.45); }
-  html.dark .code-body { color: rgba(var(--fg-rgb), 0.82); }
-
-  .proj-card { border: 1px solid rgba(var(--fg-rgb), 0.08); border-radius: 16px; padding: 1.6rem; background: var(--surface); scroll-margin-top: 6rem; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.6s ease; }
-  .proj-card:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(var(--fg-rgb), 0.08); }
-  .proj-card:target { border-color: color-mix(in srgb, var(--link) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 18%, transparent); }
-  .proj-card-top { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.7rem; }
-  .proj-year { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.74rem; color: var(--muted); }
-  .proj-tag { font-size: 0.7rem; color: var(--muted); border: 1px solid rgba(var(--fg-rgb), 0.14); padding: 0.16rem 0.55rem; border-radius: 100px; }
-  .proj-award { font-size: 0.7rem; font-weight: 600; color: var(--fg); background: rgba(var(--fg-rgb), 0.06); border: 1px solid rgba(var(--fg-rgb), 0.16); padding: 0.16rem 0.55rem; border-radius: 100px; }
-  .proj-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem; }
-  .proj-card p { color: var(--muted); line-height: 1.7; font-size: 0.92rem; }
-  .proj-link { display: inline-block; margin-top: 0.9rem; font-size: 0.82rem; font-weight: 600; color: var(--link); text-decoration: none; }
-  .proj-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .proj-link-arrow { color: var(--link); font-weight: 700; display: inline-block; transition: transform 0.2s ease; }
-  .proj-link:hover .proj-link-arrow { transform: translate(2px, -2px); }
-
-  @media (max-width: 820px) {
-    .proj { grid-template-columns: 1fr; gap: 1.5rem; padding: 1rem 0 3.5rem; }
-    .proj-left { position: static; }
-    .proj-title { font-size: 1.9rem; }
-    .code-body { max-height: 260px; overflow-y: auto; min-height: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) { .code-cursor { animation: none; } }
-</style>
-
-<script is:inline>
-  (function () {
-    var el = document.getElementById('projCode');
-    if (!el) return;
-    var code = el.getAttribute('data-code') || '';
-    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-    function highlight(s) {
-      return esc(s)
-        .replace(/("(?:[^"\\]|\\.)*")/g, '<span class="code-str">$1</span>')
-        .replace(/\b(const|let|var|Project)\b/g, '<span class="code-kw">$1</span>')
-        .replace(/(^|[\s:[])(\d+)(?=,|\s|$)/g, '$1<span class="code-num">$2</span>')
-        .replace(/([{}[\];,])/g, '<span class="code-punc">$1</span>');
-    }
-    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var done = false;
-    function type() {
-      if (done) return; done = true;
-      if (reduce) { el.innerHTML = highlight(code); return; }
-      var i = 0;
-      (function step() {
-        if (i >= code.length) { el.innerHTML = highlight(code); return; }
-        var n = Math.min(code.length, i + 1 + Math.floor(Math.random() * 2));
-        el.textContent = code.slice(0, n);
-        i = n;
-        setTimeout(step, 12 + Math.random() * 22);
-      })();
-    }
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (ents) {
-        ents.forEach(function (e) { if (e.isIntersecting) { type(); io.disconnect(); } });
-      }, { threshold: 0.25 });
-      io.observe(el);
-    } else { type(); }
-  })();
-</script>

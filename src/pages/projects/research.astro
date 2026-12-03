@@ -1,0 +1,44 @@
+---
+// Funded research projects I take part in as a graduate researcher. Same
+// shell as the personal portfolio at /projects, so the two read as a pair.
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ProjectsShell from '../../components/ProjectsShell.astro';
+import { researchProjects, projectSlug, yearRoles } from '../../data/projects.js';
+
+const code =
+  'const researchProjects: ResearchProject[] = [\n' +
+  researchProjects
+    .map(
+      (r) =>
+        '  {\n' +
+        '    period: ' + JSON.stringify(r.period) + ',\n' +
+        '    funder: ' + JSON.stringify((r.funder.match(/\(([^)]+)\)/) || [])[1] || r.funder) + ',\n' +
+        '    tags: ' + JSON.stringify(r.tags || []) + ',\n' +
+        '  },'
+    )
+    .join('\n') +
+  '\n];';
+
+const ym = (s) => { const [y, m] = s.split('-').map(Number); return y * 12 + (m - 1); };
+const timeline = researchProjects.map((r) => ({ id: projectSlug(r.titleEn), label: r.title, period: r.period, start: ym(r.start), end: ym(r.end) }));
+---
+<SiteLayout title="Research projects · Chaeyoung Lee" active="research-projects">
+  <ProjectsShell eyebrowEn="projects" eyebrowKo="프로젝트" titleEn="Research projects" titleKo="연구 과제" leadEn="As a graduate researcher at SNSec Lab, I have participated in the following projects:" leadKo="SNSec Lab 석사과정 연구원으로 다음 과제에 참여하고 있습니다." file="research.ts" code={code} timeline={timeline} roles={yearRoles}>
+    <p class="proj-switch reveal" slot="left-after">
+      <span data-en="My own builds are on" data-ko="개인 작업은 여기에 있습니다.">My own builds are on</span>
+      <a href="/projects" data-en="Personal projects →" data-ko="개인 프로젝트 →">Personal projects →</a>
+    </p>
+    {researchProjects.map((r) => (
+      <article class="proj-card reveal" id={projectSlug(r.titleEn)}>
+        <div class="proj-card-top"><span class="proj-year">{r.period}</span>{(r.tags || []).map((t) => <span class="proj-tag">{t}</span>)}</div>
+        <h3>{r.title}</h3>
+        <p>{r.titleEn}</p>
+        <p class="proj-funder">{r.funder}</p>
+      </article>
+    ))}
+  </ProjectsShell>
+</SiteLayout>
+
+<style>
+  .proj-funder { margin-top: 0.7rem; color: var(--fg) !important; font-weight: 500; font-size: 0.88rem !important; }
+</style>

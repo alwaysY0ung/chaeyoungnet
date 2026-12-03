@@ -3,6 +3,7 @@
 // the publication sub-pages. Keeps them visually consistent with the
 // landing page without duplicating the markup on every page.
 import ContactDock from '../components/ContactDock.astro';
+import UX from '../components/UX.astro';
 const { title = 'Chaeyoung Lee', active = '' } = Astro.props;
 ---
 <!DOCTYPE html>
@@ -150,7 +151,13 @@ const { title = 'Chaeyoung Lee', active = '' } = Astro.props;
                   <a href="/patents" class={active === 'patents' ? 'active' : ''} data-en="patents" data-ko="특허">patents</a>
                 </div>
               </div>
-              <a href="/projects" class={active === 'projects' ? 'active' : ''} data-en="projects" data-ko="프로젝트">projects</a>
+              <div class="nav-group">
+                <button class={`nav-group-btn${['projects','research-projects'].includes(active) ? ' active' : ''}`} type="button" aria-haspopup="true" aria-expanded="false"><span data-en="projects" data-ko="프로젝트">projects</span><span class="nav-group-caret" aria-hidden="true">▾</span></button>
+                <div class="nav-group-menu">
+                  <a href="/projects/research" class={active === 'research-projects' ? 'active' : ''} data-en="research projects" data-ko="연구 과제">research projects</a>
+                  <a href="/projects" class={active === 'projects' ? 'active' : ''} data-en="personal projects" data-ko="개인 프로젝트">personal projects</a>
+                </div>
+              </div>
               <a href="/services" class={active === 'services' ? 'active' : ''} data-en="services" data-ko="활동">services</a>
               <a href="/blog" class={active === 'blog' ? 'active' : ''} data-en="blog" data-ko="블로그">blog</a>
               <a href="/dashboard" class={active === 'dashboard' ? 'active' : ''} data-en="dashboard" data-ko="대시보드">dashboard</a>
@@ -178,12 +185,13 @@ const { title = 'Chaeyoung Lee', active = '' } = Astro.props;
 
     <footer class="site-foot">
       <div class="container">
-        <p>© <span id="footYear">2026</span> Chaeyoung Lee · Security &amp; ML · SNSec Lab.</p>
+        <p>© <span id="footYear">2026</span> Chaeyoung Lee, Security &amp; ML, SNSec Lab.</p>
         <a href="https://github.com/alwaysY0ung" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
     </footer>
 
     <ContactDock />
+    <UX />
 
     <div class="top-right">
       <span class="lang" aria-label="Language">
@@ -266,7 +274,8 @@ const { title = 'Chaeyoung Lee', active = '' } = Astro.props;
           { label: 'Papers', href: '/papers' },
           { label: 'Datasets', href: '/datasets' },
           { label: 'Patents', href: '/patents' },
-          { label: 'Projects', href: '/projects' },
+          { label: 'Research projects', href: '/projects/research' },
+          { label: 'Personal projects', href: '/projects' },
           { label: 'Services', href: '/services' },
           { label: 'Blog', href: '/blog' },
           { label: 'Dashboard', href: '/dashboard' },

@@ -91,12 +91,12 @@ const ICONS = {
     border-radius: calc(var(--card-radius) - var(--card-padding)); color: var(--bg); text-decoration: none;
     background: transparent; transition: background 0.2s ease, transform 0.15s ease;
   }
-  .dock-item svg { width: 16px; height: 16px; display: block; }
+  .dock-item :global(svg) { width: 16px; height: 16px; display: block; }
   .dock-item:hover { background: rgba(var(--bg-rgb), 0.14); transform: translateY(-1px); }
   .dock-item--todo { opacity: 0.4; cursor: default; }
   .dock-item--todo:hover { background: transparent; transform: none; }
   .dock-top { cursor: pointer; }
-  .dock-top svg { fill: none; stroke: currentColor; }
+  .dock-top :global(svg) { fill: none; stroke: currentColor; }
 
   /* contact popover — a macOS window that minimizes to / restores from the dock */
   .contact-pop {

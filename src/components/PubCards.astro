@@ -5,6 +5,7 @@
 //   contribution) → venue, year, note → optional link.
 // (Whole-card link avoided so author iD <a>s don't nest inside an <a>.)
 const { items = [] } = Astro.props;
+const vtName = (t) => 'paper-' + t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 const isEq = (it) => (it.authors || []).some((a) => a.eq);
 const ORCID_SVG =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg>';
@@ -52,7 +53,7 @@ const ORCID_SVG =
             {inner}
           </div>
         )}
-        <h3 class="pub-title">{it.title}</h3>
+        <h3 class="pub-title" data-vt style={`--vt: ${vtName(it.title)}`}>{it.title}</h3>
         <p class="pub-authors">
           {it.authors.map((a, j) => (
             <>
@@ -100,6 +101,19 @@ const ORCID_SVG =
   html.dark .pub-thumb { background: linear-gradient(150deg, hsl(var(--h) 16% 24%) 0%, hsl(calc(var(--h) + 35) 18% 17%) 100%); }
   .pub-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   a.pub-thumb:hover { transform: translateY(-4px); box-shadow: 0 22px 52px rgba(var(--fg-rgb), 0.26); }
+  /* 3D tilt + moving glare (JS sets --rx/--ry/--gx/--gy while the pointer is over the card). */
+  .pub-thumb { position: relative; }
+  .pub-thumb.tilting {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
+    box-shadow: 0 22px 52px rgba(var(--fg-rgb), 0.26);
+    transition: transform 0.08s linear, box-shadow 0.25s ease;
+  }
+  .pub-thumb::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%);
+    mix-blend-mode: soft-light; transition: opacity 0.25s ease;
+  }
+  .pub-thumb.tilting::after { opacity: 1; }
 
   /* Real document/figure images: show the whole page on a neutral backdrop. */
   .pub-thumb--doc { background: var(--surface); }
@@ -159,6 +173,27 @@ const ORCID_SVG =
 </style>
 
 <script>
+  // 3D tilt with a glare that follows the pointer (fine pointers, motion allowed).
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('.pub-thumb').forEach((card) => {
+      const MAX = 7; // degrees
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        card.style.setProperty('--ry', `${(px - 0.5) * 2 * MAX}deg`);
+        card.style.setProperty('--rx', `${(0.5 - py) * 2 * MAX}deg`);
+        card.style.setProperty('--gx', `${px * 100}%`);
+        card.style.setProperty('--gy', `${py * 100}%`);
+        card.classList.add('tilting');
+      });
+      card.addEventListener('pointerleave', () => {
+        card.classList.remove('tilting');
+        card.style.removeProperty('--rx'); card.style.removeProperty('--ry');
+      });
+    });
+  }
+
   // Flip through a paper's pages while the thumbnail is hovered.
   const SPEED = 650; // ms between pages
   document.querySelectorAll('.pub-pages[data-flip]').forEach((el) => {

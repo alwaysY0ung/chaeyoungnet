@@ -1,6 +1,8 @@
 // Single source of truth for Projects — shared by /projects (cards + code
-// panel) and the /about timeline (project markers). Newest first (year +
-// quarter from the JUMP log dates).
+// panel + period timeline) and the /about timeline (project markers). Newest
+// first (year + quarter from the JUMP log dates). Optional `start`/`end`
+// ('YYYY-MM') give the real period on the /projects timeline; without them a
+// project spans its quarter. Club roles (e.g. Snorose) live on /about instead.
 
 // Anchor slug for a project title, used to deep-link from the /about
 // timeline markers to the matching card on /projects.
@@ -10,6 +12,37 @@ export function projectSlug(title) {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 }
+
+// Funded research projects I take part in as a lab researcher (mirrors the
+// "Projects" list on snsec.net/projects). Kept apart from `projects` below,
+// which also feeds the /about timeline. Newest first.
+export const researchProjects = [
+  {
+    title: '자율차 등 첨단차 사이버보안 관리방안 연구 용역',
+    titleEn: 'Research on Cybersecurity Management Measures for Autonomous and Other Advanced Vehicles',
+    funder: '한국교통안전공단 자동차안전연구원 (KATRI)',
+    period: 'Nov 2026–Dec 2026',
+    start: '2026-11', end: '2026-12',
+    year: '2026', q: 'Q4',
+    tags: ['vehicle security', 'funded'],
+  },
+];
+
+// What I was at each point, shown beside the rows of the /projects timelines.
+// B.S. started Mar 2023; graduated early in Aug 2026 (fall commencement),
+// M.S. from Sep 2026. Up to 2025 a row is a whole year; from 2026 rows are
+// semesters: `from`/`to` are month indexes within the year (0 = Jan), the
+// spring row covering Jan–Aug and the fall row Sep–Dec.
+export const yearRoles = {
+  2024: [{ en: 'B.S. Year 2', ko: '학사 2학년' }],
+  2025: [{ en: 'B.S. Year 3', ko: '학사 3학년' }],
+  2026: {
+    semesters: [
+      { term: 'Spring', termKo: '1학기', from: 0, to: 7, en: 'B.S. Year 4', ko: '학사 4학년' },
+      { term: 'Fall', termKo: '2학기', from: 8, to: 11, en: 'M.S. 1st semester', ko: '석사 1학기' },
+    ],
+  },
+};
 
 export const projects = [
   {
@@ -25,11 +58,6 @@ export const projects = [
     year: "2025", q: "Q2", tags: ["AWS", "ML"], title: "Smart-factory energy forecasting & dashboard",
     award: "🏆 Grand Prize",
     desc: "Team lead (4 members) · Grand Prize (1st place). Forecasts power use, electricity cost, and carbon emissions from hourly factory sensor data, flags anomalies, and visualizes them in a Streamlit web app. Built end-to-end on AWS SageMaker (cloud EDA, anomaly-detection logic, model training, inference, and deployment), with a design that extends to real-time IoT data streams. Part of the AINATION-run AWS certification & data-analytics program (IITP / MSIT; Sookmyung SW-centric university program).",
-  },
-  {
-    year: "2025", q: "Q1", tags: ["infra", "devops"], title: "Snorose infrastructure",
-    href: "https://github.com/snorose",
-    desc: "Built and operated the cloud infrastructure for the Snorose organization: servers, databases, and credential and access management.",
   },
   {
     year: "2024", q: "Q4", tags: ["hackathon", "backend"], title: "ReadIT — DACOS × SOLUX hackathon",

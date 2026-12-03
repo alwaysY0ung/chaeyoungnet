@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import selfie from '../assets/images/profile/260322_1557_CYL-Photoroom.png';
 import BibList from '../components/BibList.astro';
+import UX from '../components/UX.astro';
 import { selectedPublications } from '../data/research.js';
 import { news } from '../data/news.js';
 
@@ -943,7 +944,13 @@ const latestPosts = [];
                   <a href="/patents" data-en="patents" data-ko="특허">patents</a>
                 </div>
               </div>
-              <a href="/projects" data-en="projects" data-ko="프로젝트">projects</a>
+              <div class="nav-group">
+                <button class="nav-group-btn" type="button" data-en="projects ▾" data-ko="프로젝트 ▾">projects ▾</button>
+                <div class="nav-group-menu">
+                  <a href="/projects/research" data-en="research projects" data-ko="연구 과제">research projects</a>
+                  <a href="/projects" data-en="personal projects" data-ko="개인 프로젝트">personal projects</a>
+                </div>
+              </div>
               <a href="/services" data-en="services" data-ko="활동">services</a>
               <a href="/blog" data-en="blog" data-ko="블로그">blog</a>
               <a href="/dashboard" data-en="dashboard" data-ko="대시보드">dashboard</a>
@@ -1267,6 +1274,7 @@ const latestPosts = [];
         }
       }
     </script>
+    <UX />
     <div class="top-right">
       <span class="lang" aria-label="Language">
         <button class="lang-opt active" type="button" data-lang="en">eng</button>
@@ -1307,7 +1315,8 @@ const latestPosts = [];
           { label: 'Papers', href: '/papers' },
           { label: 'Datasets', href: '/datasets' },
           { label: 'Patents', href: '/patents' },
-          { label: 'Projects', href: '/projects' },
+          { label: 'Research projects', href: '/projects/research' },
+          { label: 'Personal projects', href: '/projects' },
           { label: 'Services', href: '/services' },
           { label: 'Blog', href: '/blog' },
           { label: 'Dashboard', href: '/dashboard' },
